@@ -32,9 +32,10 @@ project:
     (removing the exp(O((log log n)^{1/6} √(log log log n))) sub-leading uncertainty from inverting
     Letwin–Sawhney Theorem 2.7; companion exposition in paper/erdos524_theta1.pdf; global literature
     priority beyond the cited references is unknown).
-    All nine compared theorems in Challenge.lean (and all eleven public Erdős #524 endpoints in
-    Erdos/Problem524/Final.lean) depend solely on Lean core and canonical Mathlib, with zero sorry
-    and only the three standard axioms (propext, Classical.choice, Quot.sound).
+    The proofs exported by Solution.lean for all nine compared theorems in Challenge.lean (and all
+    eleven public Erdős #524 endpoints in Erdos/Problem524/Final.lean) depend solely on Lean core
+    and canonical Mathlib, with zero sorry and only the three standard axioms (propext,
+    Classical.choice, Quot.sound).
   authors:
     - "Sigurd Høystad"
   responsible_maintainers:

@@ -140,11 +140,26 @@ Brownian motion:
    the long-chart log-time Taylor remainder of $\sqrt{L}\,G_n(L e^t)$ about each slab midpoint
    $t = j + 1/2$ ($0 \le j < b$, retaining $d$ terms, normed by $M + 1$ cosine samples with
    $M \ge 2\pi e\, d$), and the far tail $t \ge b$. Retaining witnesses $x, y \in B$ transfers
-   all three remainder bounds to $g = (x - y)/\sqrt{2}$ by linearity. Because Brownian scaling
-   gives $r = \sqrt{L}\,e^{-L}$, the spectral parameter $u = \log(16/r^2) = 2L - \log L + \log 16$
-   satisfies $u + \log u \le 2L + \log 48$, cancelling the $L^2\log L$ term identically and
-   yielding absolute constants $K, C_0 > 0$ and $L_0 \ge 2$ such that for every $L \ge L_0$
-   and every integer $n \ge C_0 L^6 e^{4L}$,
+   all three remainder bounds to $g = (x - y)/\sqrt{2}$ by linearity. On the long chart
+   $s \ge L$, Lean defines the rescaled finite Gaussian profile directly as
+   `longProfile L g t = √L * G_n(L e^t)` ([`LongAnalyticChart.lean`](Erdos/Problem524/LongAnalyticChart.lean)),
+   so the target tolerance $|G_n(s)| \le e^{-L}$ becomes $|P_L(g; t)| \le r$ with
+   $r = \sqrt{L}\,e^{-L}$. For sufficiently large $L$, the choice
+   $u = \log(16/r^2) = 2L - \log L + \log 16$ gives $u \le 3L$ and hence the scalar inequality
+   $u + \log u \le 2L + \log 48$ (`thetaOne_chart_parameters` in
+   [`ThetaOneParameters.lean`](Erdos/Problem524/ThetaOneParameters.lean)). Under the degree
+   condition $n \ge C_0 L^6 e^{4L}$ (ensuring $m(16/r^2)L/n \le 1/2$), `finite_longMesh_det_le`
+   ([`FiniteMeshCovariance.lean`](Erdos/Problem524/FiniteMeshCovariance.lean)) bounds the
+   rescaled finite covariance determinant
+   $\det(I_m + (16/r^2) L\,\Sigma_n(L e^{\tau_i}, L e^{\tau_j}))$ by the regularized Cauchy
+   determinant $(3/2)^m \det(I_m + e^u K(\tau))$. Applying Step 1 to the $2^m$ principal minors
+   bounds that regularized determinant, and `cost_bound`
+   ([`ThetaOneLower.lean`](Erdos/Problem524/ThetaOneLower.lean)) uses the scalar inequality
+   $u + \log u \le 2L + \log 48$ to bound the cubic contribution by
+   $\frac{2}{3\pi^2}L^3 + O(L^2)$, eliminating the $L^2\log L$ term directly in finite dimensions
+   (heuristically motivated by continuum Brownian scaling, without using Brownian motion anywhere
+   in the proof). This yields absolute constants $K, C_0 > 0$ and $L_0 \ge 2$ such that for every
+   $L \ge L_0$ and every integer $n \ge C_0 L^6 e^{4L}$,
    $$\mathbb{P}\!\left(\sup_{s \ge 0} |G_n(s)| \le e^{-L}\right) \ge \exp\!\left(-\frac{2}{3\pi^2} L^3 - K L^2\right).$$
 4. **Finite-degree Lindeberg transfer and $\Theta(1)$ Borel–Cantelli assembly**
    ([`FiniteLindeberg.lean`](Erdos/Problem524/FiniteLindeberg.lean),
