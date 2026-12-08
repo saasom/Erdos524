@@ -32,8 +32,9 @@ project:
     (removing the exp(O((log log n)^{1/6} √(log log log n))) sub-leading uncertainty from inverting
     Letwin–Sawhney Theorem 2.7; companion exposition in paper/erdos524_theta1.pdf; global literature
     priority beyond the cited references is unknown).
-    All proofs depend solely on Lean core and canonical Mathlib, with zero sorry and only the three
-    standard axioms (propext, Classical.choice, Quot.sound).
+    All nine compared theorems in Challenge.lean (and all eleven public Erdős #524 endpoints in
+    Erdos/Problem524/Final.lean) depend solely on Lean core and canonical Mathlib, with zero sorry
+    and only the three standard axioms (propext, Classical.choice, Quot.sound).
   authors:
     - "Sigurd Høystad"
   responsible_maintainers:
@@ -101,6 +102,10 @@ sources:
       - name: "Thomas Bloom"
         role: "editor"
       - name: "Paul Erdős"
+        role: "problem-collector (recording Salem and Zygmund's question in Erdős 1961, p. 253)"
+      - name: "Raphaël Salem"
+        role: "problem-proposer"
+      - name: "Antoni Zygmund"
         role: "problem-proposer"
     author_endorsement: "not-contacted"
     note: "Problem statement entry in the Erdős Problems database."
@@ -139,12 +144,14 @@ classification:
 
 status:
   scope: >
-    All nine compared theorems in Challenge.lean are proved unconditionally in Solution.lean
-    (via the 115-module dependency closure of Erdos/Problem524/Final.lean) using only Lean core
-    and canonical Mathlib, with zero sorry, zero native_decide, and only the standard axioms
-    propext, Classical.choice, and Quot.sound. The exact deterministic constant K_* > 0 in
-    erdos524_exactConstant is proved to exist and lie strictly in (0, ∞); its numerical value is
-    not evaluated explicitly.
+    All nine compared theorems in Challenge.lean (and all eleven public Erdős #524 endpoints in
+    Erdos/Problem524/Final.lean) are proved unconditionally in Solution.lean (via the 115-module
+    dependency closure of Erdos/Problem524/Final.lean) using only Lean core and canonical Mathlib,
+    with zero sorry, zero native_decide, and only the three standard axioms propext,
+    Classical.choice, and Quot.sound. (The reused module Erdos/Problem1144/HarperBlock.lean retains
+    a separate Erdős #1144 axiom, completeOneSidedHarperBlock, which is outside the dependency tree
+    of every Erdős #524 theorem.) The exact deterministic constant K_* > 0 in erdos524_exactConstant
+    is proved to exist and lie strictly in (0, ∞); its numerical value is not evaluated explicitly.
 
 automation:
   methods:
@@ -161,7 +168,7 @@ review:
   status: "agent-reviewed"
   notes: >
     No independent human peer review has been completed yet. Statements, metadata, literature
-    attribution, exposition fidelity, compilation, Comparator equivalence, and axiom dependencies
-    were audited against Palomar policy (incorporating an earlier Palomar editorial review and a
-    second independent adversarial agent audit) and mechanically verified in Lean 4.35.0 and
-    Palomar's reusable submission preflight workflow.
+    attribution, and exposition fidelity were audited against Palomar policy (incorporating an
+    earlier Palomar editorial review and independent adversarial agent audits); compilation,
+    Comparator equivalence, and axiom dependencies of all eleven Erdős #524 endpoints were
+    mechanically verified in Lean 4.35.0 and Palomar's reusable submission preflight workflow.

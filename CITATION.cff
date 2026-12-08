@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this formalization, please cite it using the metadata below."
 title: "Erdős Problem #524: A Lean 4 proof of the sharp upper and Θ(1) lower envelopes for random Littlewood polynomials"
-version: 1.0.0
+version: 1.0.1
 date-released: 2026-12-08
 type: software
 license: Apache-2.0
@@ -21,9 +21,9 @@ abstract: >-
   Gaussian correlation inequality, prolate spheroidal wave functions, and
   continuous Brownian motion, relying on a uniform Cauchy determinant bound,
   a moving quantile-grid upper bound, an independent-copy cube-collision lower
-  bound, and a fourth-order finite-degree Lindeberg transfer. All public
-  theorems have no unproved hypotheses and depend on exactly propext,
-  Classical.choice, and Quot.sound.
+  bound, and a fourth-order finite-degree Lindeberg transfer. All eleven public
+  Erdős #524 endpoints in Erdos/Problem524/Final.lean have no unproved hypotheses
+  and depend on exactly propext, Classical.choice, and Quot.sound.
 keywords:
   - "Lean 4"
   - "formal proof"

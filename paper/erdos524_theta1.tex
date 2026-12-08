@@ -147,10 +147,10 @@ and the elementary scale $\exp\bigl(-(3\pi^2/4)^{1/3}(\log\log n)^{1/3}\bigr)$. 
 uses Koml\'os--Major--Tusn\'ady (KMT) strong approximation to pass to Brownian motion,
 spectral asymptotics of prolate/Hankel operators, and Royen's Gaussian correlation inequality.
 
-In this paper we remove that sub-leading gap and prove a positive deterministic
-$\liminf$ directly in the elementary normalization $\psi(n)$, together with independent
-self-contained proofs of the Salem--Zygmund upper envelope and the Letwin--Sawhney
-logarithmic lower envelope. Our finite-degree proof requires none of KMT, Royen's GCI,
+In this paper we remove the sub-leading uncertainty in the polynomial lower envelope and
+prove a positive deterministic $\liminf$ directly in the elementary normalization $\psi(n)$,
+together with independent self-contained proofs of the Salem--Zygmund upper envelope and
+the Letwin--Sawhney logarithmic lower envelope. Our finite-degree proof requires none of KMT, Royen's GCI,
 \v{S}id\'ak's inequality, Anderson's theorem, the Gaussian $(B)$-inequality, or prolate
 spheroidal wave functions. (Global literature priority beyond the cited
 references~\cite{Erdos1961,LetwinSawhney2026,SalemZygmund1954} is unknown.)
@@ -211,7 +211,8 @@ At $u = 2L$, the positive half-log determinant $\tfrac{1}{2}\log\det(e^{2L}K)$ c
 logarithmic term $+\frac{1}{\pi^2} L^2 \log L$, which enters the Gaussian small-ball
 log-probability with a minus sign as a penalty $-\frac{1}{\pi^2} L^2 \log L$ for
 $\sup_{s \ge 1}|X(s)| \le e^{-L}$ (and $-\frac{2}{\pi^2} L^2 \log L$ for the corresponding
-$L^2$ Hilbert--Schmidt small ball). On the full half-line $s \ge 0$ for the truncated
+$L^2([1,\infty), ds/s)$ Hilbert--Schmidt small ball, equivalently $L^2([0,\infty), dt)$
+in log time $s = e^t$). On the full half-line $s \ge 0$ for the truncated
 process $G_n(s)$, however, one splits the supremum at the \emph{moving} cutoff $s = L$:
 \begin{itemize}
   \item For $s \ge L$, Brownian scaling $X(L e^t) \stackrel{d}{=} L^{-1/2} X(e^t)$
@@ -230,8 +231,9 @@ process $G_n(s)$, however, one splits the supremum at the \emph{moving} cutoff $
         which contribute only $O(L^2)$ to the log-determinant.
 \end{itemize}
 Squaring the one-endpoint probability~\eqref{eq:smallball-theta1} for the two endpoints
-$x = \pm 1$ doubles the leading exponent to $-\frac{4}{3\pi^2}L^3$, which equals
-$-\log\log n$ (probability order $(\log n)^{-1}$) at $L = a_*(\log\log n)^{1/3}$.
+$x = \pm 1$ doubles the leading exponent to $-\frac{4}{3\pi^2}L^3$, whose leading
+logarithmic exponent at $L = a_*(\log\log n)^{1/3}$ is $-\log\log n$ (corresponding to
+$(\log n)^{-1}$ up to the $\exp\bigl(O((\log\log n)^{2/3})\bigr)$ quadratic error).
 Because $\tfrac{d}{dL}\bigl(\tfrac{4}{3\pi^2}L^3\bigr) = \tfrac{4}{\pi^2}L^2$, shifting
 $L$ by a fixed additive constant $\pm B$ shifts the squared exponent by
 $\mp \frac{4B}{\pi^2}L^2$, which dominates the $O(L^2)$ error in~\eqref{eq:smallball-theta1}
@@ -525,6 +527,10 @@ $p(g) \le \sqrt{2}\,h$.
 \end{lemma}
 
 \begin{proof}
+For $k = 0$, the constraint $\|Z g\|_\infty \le 1/\sqrt{2}$ is vacuous and the right-hand
+side of~\eqref{eq:cube-collision} is $1/4$, while for independent $g, g' \sim N(0,I_n)$
+the event $\{g, g' \in B\}$ has probability $\P(g \in B)^2 \ge 9/16 \ge 1/4$ (handled
+separately in \texttt{CollisionEllipsoid.lean}). Assume henceforth that $k \ge 1$.
 Let $\Sigma = Z Z^\top \succeq 0$ and $A = (I_k + \Sigma)^{-1/2}$. Define the ellipsoids
 \[
   E \coloneqq \{v \in \R^k : \|A v\|_2 \le 2\sqrt{k}\}, \qquad
@@ -744,9 +750,10 @@ by at most~$1$):
 \]
 After replacing the Rademacher signs with i.i.d.\ standard Gaussians $g_1, \dots, g_{2m}$,
 the orthogonal rotation $(g_{2j} \pm g_{2j-1})/\sqrt{2}$ (\texttt{GaussianEndpointPairing.lean})
-maps the paired endpoint evaluations at $x = \pm e^{-t/(2m)}$ onto two \emph{independent}
-finite-degree Gaussian Laplace profiles of degree $m = \lfloor n/2 \rfloor$ up to a
-pathwise error bounded probabilistically by $B/\sqrt{2m}$ on the event $\max_j |g_{2j-1}| \le B$,
+maps the \emph{normalized} Gaussian endpoint evaluations
+$P_{2m}^{(g)}(\pm e^{-t/(2m)})/\sqrt{2m}$ onto two \emph{independent} finite-degree
+Gaussian Laplace profiles of degree $m = \lfloor n/2 \rfloor$ up to a pathwise error
+bounded probabilistically by $B/\sqrt{2m}$ on the event $\max_j |g_{2j-1}| \le B$,
 while for $x$ away from $\pm 1$ ($t \ge T$) the polynomial is controlled probabilistically
 by sub-Gaussian tail bounds.
 On a finite set $J$ of signed endpoint evaluations $(\sigma_i, t_i)$ ($\sigma_i \in \{-1, +1\}$,
@@ -907,26 +914,35 @@ from \texttt{saasom/Erdos520}, 28 reused Rademacher/Gaussian modules in
 prime number theorem, sieve, or third-party Lean ports).
 \par}
 
-Every public theorem in \texttt{Final.lean} is unconditional (zero unproved hypotheses,
-zero \texttt{sorry}) and depends solely on Lean's three standard axioms:
-\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
-Specifically, \texttt{Audit.lean} prints and checks the axiom dependencies of all eleven
-public endpoints (\texttt{cauchyDetUpper}, \texttt{finiteGaussSmallBallThetaOne}, and the
-nine \texttt{erdos524\_*} theorems); the intermediate lemmas listed in
-Table~\ref{tab:lean-map} live inside their verified dependency closure. In particular,
-\texttt{finiteGaussSmallBall\_quantile\_upper} proves Theorem~\ref{thm:gauss-upper} at the
-explicit threshold $n \ge e^{4L}$ (wrapped at $n \ge C_0 L^6 e^{4L}$ by
-\texttt{finiteGaussSmallBallThetaOne\_upper}), and
-\texttt{finiteGaussSmallBallThetaOne\_lower\_of\_cauchyUpper} takes the
-\texttt{CauchyDetUpper} bound as a hypothesis, which \texttt{Final.lean} discharges
-unconditionally via \texttt{cauchyDetUpper}.
+{\sloppy
+Every public Erd\H{o}s~\#524 theorem in \texttt{Final.lean} (all eleven audited endpoints)
+is unconditional (zero unproved hypotheses, zero \texttt{sorry}) and depends solely on
+Lean's three standard axioms: \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}. (The reused module \texttt{Erdos/Problem1144/HarperBlock.lean}
+retains a separate \#1144 axiom, \texttt{completeOneSidedHarperBlock}, which lies outside
+the dependency tree of every \#524 theorem.) Specifically, \texttt{Audit.lean} prints the
+axiom dependencies of all eleven public \#524 endpoints (\texttt{cauchyDetUpper},
+\texttt{finiteGaussSmallBallThetaOne}, and the nine \texttt{erdos524\_*} theorems) and
+\texttt{scripts/check\_axioms.py} verifies them; the remaining rows in
+Table~\ref{tab:lean-map} are helper lemmas inside their verified dependency closure. In
+particular, \texttt{finiteGaussSmallBall\_quantile\_upper} proves
+Theorem~\ref{thm:gauss-upper} unconditionally at the explicit threshold $n \ge e^{4L}$
+(wrapped at $n \ge C_0 L^6 e^{4L}$ by \texttt{finiteGaussSmallBallThetaOne\_upper}),
+\texttt{gaussian\_cube\_collision} proves Lemma~\ref{lem:cube-collision} unconditionally,
+and \texttt{finiteGaussSmallBallThetaOne\_lower\_of\_cauchyUpper} proves
+Theorem~\ref{thm:gauss-lower} conditional on \texttt{CauchyDetUpper}, which
+\texttt{Final.lean} discharges unconditionally via \texttt{cauchyDetUpper}.
+\par}
 
 \begin{table}[ht]
 \centering
 \caption{Paper-to-Lean correspondence in \texttt{Erdos524}. Declarations marked~$(*)$ are
-directly audited in \texttt{Audit.lean} to depend on exactly \texttt{propext},
-\texttt{Classical.choice}, and \texttt{Quot.sound}; the remaining rows are intermediate
-lemmas proved unconditionally within their verified dependency closure.}
+printed by \texttt{Audit.lean} and checked by \texttt{scripts/check\_axioms.py} to depend
+on exactly \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The other
+three rows are helper lemmas within their verified dependency closure: the first two are
+unconditional, while \texttt{finiteGaussSmallBallThetaOne\_lower\_of\_cauchyUpper} takes
+\texttt{CauchyDetUpper} as a premise discharged via \texttt{cauchyDetUpper} in
+\texttt{Final.lean}.}
 \label{tab:lean-map}
 \scriptsize
 \begin{tabular}{@{}lll@{}}

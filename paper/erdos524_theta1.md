@@ -65,7 +65,7 @@ cancelling the $L^2\log L$ term to zero identically, while the short chart $s \i
 
 ## 3. Lean 4 verification table
 
-The eleven public endpoints marked `(*)` below are directly audited in [Audit.lean](../Audit.lean) and verified by [check_axioms.py](../scripts/check_axioms.py) to depend on **exact** `[propext, Classical.choice, Quot.sound]`; the remaining rows are intermediate lemmas proved unconditionally within their verified dependency closure (`finiteGaussSmallBall_quantile_upper` proves the explicit $n \ge e^{4L}$ upper bound wrapped at $n \ge C_0 L^6 e^{4L}$ by `finiteGaussSmallBallThetaOne_upper`, and `finiteGaussSmallBallThetaOne_lower_of_cauchyUpper` takes `CauchyDetUpper` as a premise discharged via `cauchyDetUpper` in `Final.lean`):
+The eleven public Erdős #524 endpoints marked `(*)` below are printed by [Audit.lean](../Audit.lean) and verified by [check_axioms.py](../scripts/check_axioms.py) to depend on **exact** `[propext, Classical.choice, Quot.sound]` (the reused module `Erdos/Problem1144/HarperBlock.lean` retains a separate `#1144` axiom outside the dependency tree of every `#524` theorem). The other three rows are helper lemmas within their verified dependency closure: `finiteGaussSmallBall_quantile_upper` (explicit $n \ge e^{4L}$ upper bound, wrapped at $n \ge C_0 L^6 e^{4L}$ by `finiteGaussSmallBallThetaOne_upper`) and `gaussian_cube_collision` are unconditional, while `finiteGaussSmallBallThetaOne_lower_of_cauchyUpper` assumes `CauchyDetUpper`, which [Final.lean](../Erdos/Problem524/Final.lean) discharges via `cauchyDetUpper`:
 
 | Paper result | Lean declaration | File |
 | --- | --- | --- |

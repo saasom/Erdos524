@@ -60,8 +60,11 @@ such that, for Lebesgue-almost every $t \in (0, 1)$, simultaneously:
   $\mathrm{elementaryLowerScale}(n)$. (Global literature priority beyond the cited references is
   unknown.)
 
-All public theorems have no unproved hypotheses and depend on exactly Lean's three standard
-axioms: `propext`, `Classical.choice`, and `Quot.sound`.
+All eleven public Erdős #524 endpoints in `Erdos/Problem524/Final.lean` (including all nine
+compared theorems in `Challenge.lean`) have no unproved hypotheses and depend on exactly Lean's
+three standard axioms: `propext`, `Classical.choice`, and `Quot.sound`. (The reused module
+`Erdos/Problem1144/HarperBlock.lean` retains a separate `#1144` axiom,
+`completeOneSidedHarperBlock`, that is outside the dependency tree of every `#524` proof.)
 
 ## Public theorems
 
