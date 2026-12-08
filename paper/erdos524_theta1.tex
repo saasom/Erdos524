@@ -3,6 +3,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage{xcolor}
 \usepackage{hyperref}
 
 \hypersetup{
@@ -87,7 +88,7 @@ define the supremum norm on $[-1,1]$ of the degree-$n$ Littlewood polynomial
 \[
   M_n(t) \coloneqq \sup_{x \in [-1,1]} \left| \sum_{k=1}^{n} \eps_k(t)\, x^k \right|.
 \]
-In~\cite{Erdos1957} (recorded as Problem~\#524 on the Erd\H{o}s problems list), Erd\H{o}s
+In~\cite{Erdos1961} (recorded as Problem~\#524 on the Erd\H{o}s problems list), Erd\H{o}s
 asked for the almost-sure order of magnitude of $M_n(t)$ as $n \to \infty$, and in
 particular whether $M_n(t)/\sqrt{n}$ can fall below every negative power of $\log\log n$
 or instead has a stretched-exponential lower envelope. By the law of the iterated logarithm
@@ -192,8 +193,8 @@ cutoff $s = L$:
 \end{itemize}
 Because $\tfrac{d}{dL}\bigl(\tfrac{2}{3\pi^2}L^3\bigr) = \tfrac{2}{\pi^2}L^2$, shifting
 $L = a_*(\log\log n)^{1/3}$ by a fixed additive constant $\pm B$ shifts the exponent by
-$\mp \frac{2B}{\pi^2}L^2$, dominating the $O(L^2)$ error in~\eqref{eq:smallball-theta1}
-and yielding a quadratic gain $\exp(\mp\gamma(\log\log n)^{2/3})$ around $(\log n)^{-1}$.
+$\mp \frac{2B}{\pi^2}L^2$, which dominates the $O(L^2)$ error in~\eqref{eq:smallball-theta1}
+and produces a quadratic gain $\exp\bigl(\mp\gamma(\log\log n)^{2/3}\bigr)$ around $(\log n)^{-1}$.
 This is precisely what produces a $\Theta(1)$ constant-factor envelope with zero power of
 $\log\log n$.
 \end{remark}
@@ -452,12 +453,12 @@ with $\int_0^1 e^{-zx}\,dx = (1 - e^{-z})/z$ gives
 Since $2m \le 2L^2 \le e^{2L}$, we have $m \cdot 2e^{-4L} \le e^{-2L} = \delta^2$ with
 $\delta = e^{-L}$. Applying Lemma~\ref{lem:pivot-upper} and
 Lemma~\ref{lem:quantile-witness} yields
-\[
+\begin{align*}
   \log \P\!\left(\sup_{s \ge 0} |G_n(s)| \le e^{-L}\right)
-  \le \frac{m}{2} - m L - \left(m\bigl(-H + \tfrac{1}{2}\log(2L)\bigr)
-      + \frac{L^3}{3a^2} - (4+a)L^2 + \frac{m}{2}\right)
-  = -\frac{2}{3\pi^2} L^3 + \left(4 + \frac{\pi}{\sqrt{2}}\right)L^2,
-\]
+  &\le \frac{m}{2} - m L - \left(m\bigl(-H + \tfrac{1}{2}\log(2L)\bigr)
+      + \frac{L^3}{3a^2} - (4+a)L^2 + \frac{m}{2}\right) \\
+  &= -\frac{2}{3\pi^2} L^3 + \left(4 + \frac{\pi}{\sqrt{2}}\right)L^2,
+\end{align*}
 because $-H + \tfrac{1}{2}\log(2L) = -L$ and $3a^2 = 3\pi^2/2$.
 \end{proof}
 
@@ -647,7 +648,7 @@ $25 u^2$, and short-chart factors all contribute $O(L^2)$ to the exponent. Takin
 roots and substituting into~\eqref{eq:cube-collision} yields~\eqref{eq:gauss-lower}.
 \end{proof}
 
-\section{Finite-degree Lindeberg transfer and $\Theta(1)$ assembly}\label{sec:transfer}
+\section{Finite-degree Lindeberg transfer and \texorpdfstring{$\Theta(1)$}{Theta(1)} assembly}\label{sec:transfer}
 
 \subsection{Fourth-order Lindeberg comparison and two-endpoint pairing}
 Instead of coupling the Rademacher partial sums to Brownian motion via KMT, we transfer
@@ -670,9 +671,11 @@ moment term by $O(n^{-1})$). Combining this finite-degree Lindeberg estimate wit
 Gaussian smoothing and two-endpoint pairing yields, for any fixed $a, c > 0$ and relative
 radius slack $\rho \in (0,1)$,
 \begin{equation}\label{eq:two-endpoint}
+\begin{aligned}
   \P\!\left(\sup_{s \ge 0} |G_{\lfloor n/2 \rfloor}(s)| \le (1-\rho) r_n\right)^2 - n^{-1/2}
-  \le \P\bigl(M_n \le c\,\sqrt{n}\,e^{-a(\log\log n)^{1/3}}\bigr)
-  \le \P\!\left(\sup_{s \ge 0} |G_{\lfloor n/2 \rfloor}(s)| \le (1+\rho) r_n\right)^2 + n^{-1/2},
+  &\le \P\bigl(M_n \le c\,\sqrt{n}\,e^{-a(\log\log n)^{1/3}}\bigr) \\
+  &\le \P\!\left(\sup_{s \ge 0} |G_{\lfloor n/2 \rfloor}(s)| \le (1+\rho) r_n\right)^2 + n^{-1/2},
+\end{aligned}
 \end{equation}
 eventually as $n \to \infty$, where $r_n = c e^{-a(\log\log n)^{1/3}}$.
 
@@ -698,8 +701,8 @@ $\rho = \tfrac{1}{2}$ in~\eqref{eq:two-endpoint}. Then:
           \ge \frac{1}{\log n}\, e^{+2 x_n^2}.
         \]
 \end{itemize}
-Since $n^{-1/2} \ll (\log n)^{-1} e^{-2x_n^2}$, we obtain the sharp two-multiplier
-estimate (\texttt{thetaOne\_two\_multipliers}): for all sufficiently large $n$,
+Since $n^{-1/2} \ll (\log n)^{-1} e^{-2x_n^2}$, we obtain the two-multiplier estimate
+(\texttt{thetaOne\_two\_multipliers}): for all sufficiently large~$n$,
 \begin{equation}\label{eq:two-mult}
   \P\bigl(M_n \le c_{\mathrm{lo}}\,\psi(n)\bigr) \le \frac{e^{-x_n^2}}{\log n},
   \qquad
@@ -763,27 +766,28 @@ logarithmic liminf $-a_*$ follows immediately from part~(2).
 \section{Formal verification in Lean~4}\label{sec:lean}
 
 The entire proof of Theorems~\ref{thm:main}--\ref{thm:gauss-lower} has been formalized
-and kernel-checked in Lean~4 (\texttt{leanprover/lean4:v4.30.0-rc2}, Mathlib commit
-\texttt{5450b53e5ddc75d46418fabb605edbf36bd0beb6}) in the standalone repository
-\texttt{Erdos524}. The minimal dependency closure of the final endpoint file
-\texttt{Erdos/Problem524/Final.lean} consists of 115 Lean modules (52 modules in
-\texttt{Erdos/Problem524/} and a compact probability subset from
-\texttt{Erdos/Problem520/} and \texttt{Erdos/Problem1144/}, with no prime number theorem,
+and kernel-checked in Lean~4 (toolchain \texttt{v4.30.0-rc2}, Mathlib commit
+\texttt{5450b53e}) in the standalone repository \texttt{Erdos524}
+(\url{https://github.com/saasom/Erdos524}). The minimal dependency closure of
+\texttt{Final.lean} consists of 115 Lean modules (52 modules in
+\texttt{Problem524/} and a compact probability subset from
+\texttt{Problem520/} and \texttt{Problem1144/}, with no prime number theorem,
 sieve, or third-party Lean ports).
 
-Every public theorem in \texttt{Erdos/Problem524/Final.lean} is unconditional (zero
-unproved hypotheses, zero \texttt{sorry}) and depends on exactly Lean's three standard
-axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Table~\ref{tab:lean-map}
-records the correspondence between the theorems in this paper and the checked Lean
-declarations.
+Every public theorem in \texttt{Final.lean} is unconditional (zero unproved hypotheses,
+zero \texttt{sorry}) and depends solely on Lean's three standard axioms:
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+Table~\ref{tab:lean-map} records the correspondence between the theorems in this paper and
+the audited Lean declarations.
 
 \begin{table}[ht]
 \centering
 \caption{Paper-to-Lean correspondence in \texttt{Erdos524}. Every listed theorem is
-audited in \texttt{Audit.lean} to depend on exactly \texttt{[propext, Classical.choice, Quot.sound]}.}
+audited in \texttt{Audit.lean} to depend on exactly \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}.}
 \label{tab:lean-map}
-\small
-\begin{tabular}{lll}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
 \toprule
 Paper result & Lean declaration & File \\
 \midrule
@@ -802,15 +806,15 @@ Theorem~\ref{thm:main}(3) & \texttt{erdos524\_lowerEnvelope}, \texttt{erdos524} 
 
 \begin{thebibliography}{9}
 
-\bibitem{Erdos1957}
+\bibitem{Erdos1961}
 P.~Erd\H{o}s,
 \emph{Some unsolved problems},
-Michigan Math.\ J.\ \textbf{4} (1957), 291--300.
-(Problem~\#524 on \url{https://www.erdosproblems.com/524}.)
+Magyar Tud.\ Akad.\ Mat.\ Kutat\'o Int.\ K\"ozl.\ \textbf{6} (1961), 221--254
+(p.~253; Problem~\#524 on \url{https://www.erdosproblems.com/524}).
 
 \bibitem{LetwinSawhney2026}
-J.~Letwin and M.~Sawhney,
-\emph{Lower envelopes for random Littlewood polynomials},
+B.~Letwin and M.~Sawhney,
+\emph{On the maxima of Littlewood polynomials on $[-1,1]$},
 preprint, \texttt{arXiv:2604.19294} (2026).
 
 \bibitem{SalemZygmund1954}

@@ -2,7 +2,8 @@
 
 [![Verify Lean proof](https://github.com/saasom/Erdos524/actions/workflows/verify.yml/badge.svg)](https://github.com/saasom/Erdos524/actions/workflows/verify.yml)
 
-**Human-readable paper:** [LaTeX source](paper/erdos524_theta1.tex) ·
+**Human-readable paper:** [Typeset PDF](paper/erdos524_theta1.pdf) ·
+[LaTeX source](paper/erdos524_theta1.tex) ·
 [Markdown exposition](paper/erdos524_theta1.md)
 
 This repository contains a kernel-checked Lean 4 proof of both the sharp
