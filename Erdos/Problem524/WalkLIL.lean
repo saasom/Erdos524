@@ -176,7 +176,7 @@ private lemma upper_fixed (c : ℝ) (hc : 1 < c) :
   apply Real.sqrt_le_sqrt
   have hlog := Real.log_le_log (pow_pos hc0 k) hkn
   rw [Real.log_pow] at hlog
-  exact mul_le_mul (by gcongr) (Real.log_le_log (by linarith [(hK k hKk).2]) hlog)
+  exact mul_le_mul (by rw [Nat.cast_ofNat]; gcongr) (Real.log_le_log (by linarith [(hK k hKk).2]) hlog)
     (Real.log_nonneg (hK k hKk).2) (by positivity)
 
 /-- Almost surely the walk eventually lies below every multiple greater than one. -/

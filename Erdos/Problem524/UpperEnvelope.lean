@@ -16,7 +16,7 @@ namespace Erdos.Problem524
 noncomputable def polyMax (a : ℕ → ℝ) (n : ℕ) : ℝ :=
   sSup ((fun x => |poly a n x|) '' Icc (-1) 1)
 
-noncomputable def lilScale (n : ℕ) : ℝ := Real.sqrt (2*n*Real.log (Real.log n))
+noncomputable def lilScale (n : ℕ) : ℝ := Real.sqrt (((2 : ℕ) : ℝ) * n * Real.log (Real.log n))
 
 private theorem scale_grows : Tendsto lilScale atTop atTop :=
   Real.tendsto_sqrt_atTop.comp ((tendsto_natCast_atTop_atTop.const_mul_atTop

@@ -93,7 +93,7 @@ noncomputable def polyMax (a : ℕ → ℝ) (n : ℕ) : ℝ :=
   sSup ((fun x => |poly a n x|) '' Icc (-1) 1)
 
 /-- Salem–Zygmund upper-envelope scale `√(2 n log log n)`. -/
-noncomputable def lilScale (n : ℕ) : ℝ := Real.sqrt (2*n*Real.log (Real.log n))
+noncomputable def lilScale (n : ℕ) : ℝ := Real.sqrt (((2 : ℕ) : ℝ) * n * Real.log (Real.log n))
 
 /-- Lower-envelope logarithmic scale `(log log n)^{1/3}`. -/
 noncomputable def envelopeScale (n : ℕ) : ℝ := (Real.log (Real.log n)) ^ ((1:ℝ)/3)
