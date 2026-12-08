@@ -170,5 +170,6 @@ review:
     No independent human peer review has been completed yet. Statements, metadata, literature
     attribution, and exposition fidelity were audited against Palomar policy (incorporating an
     earlier Palomar editorial review and independent adversarial agent audits); compilation,
-    Comparator equivalence, and axiom dependencies of all eleven Erdős #524 endpoints were
-    mechanically verified in Lean 4.35.0 and Palomar's reusable submission preflight workflow.
+    Comparator equivalence of the nine Challenge theorems, and axiom dependencies of all eleven
+    Erdős #524 endpoints were mechanically verified in Lean 4.35.0 and Palomar's reusable
+    submission preflight workflow.
