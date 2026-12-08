@@ -1,0 +1,811 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cL}{\mathcal{L}}
+
+\title[A Constant-Factor Lower Envelope for Random Littlewood Polynomials]{%
+  A Constant-Factor Lower Envelope for Random Littlewood Polynomials}
+\author{Sigurd H{\o}ystad}
+\date{December 8, 2026}
+
+\begin{document}
+
+\begin{abstract}
+For $t \in (0,1)$, let $\eps_1(t), \eps_2(t), \dots \in \{-1,+1\}$ be the Rademacher signs
+given by the binary expansion of $t$, and consider the supremum norm on $[-1,1]$ of the
+associated Littlewood polynomials,
+\[
+  M_n(t) = \sup_{x \in [-1,1]} \left| \sum_{k=1}^{n} \eps_k(t)\, x^k \right|.
+\]
+Answering Erd\H{o}s Problem~\#524 up to a deterministic multiplicative constant, we prove
+that there exist constants $0 < c \le C < \infty$ such that, for Lebesgue-almost every
+$t \in (0,1)$,
+\[
+  \limsup_{n \to \infty} \frac{M_n(t)}{\sqrt{2n \log\log n}} = 1
+\]
+and simultaneously
+\[
+  c \le \liminf_{n \to \infty}
+    \frac{M_n(t)}{\sqrt{n}\,\exp\!\left(-\bigl(\tfrac{3\pi^2}{4}\bigr)^{1/3}
+    (\log\log n)^{1/3}\right)} \le C.
+\]
+In particular, there is no sub-leading power of $\log\log n$ in the lower envelope,
+sharpening the $\exp\bigl(O((\log\log n)^{1/6}\sqrt{\log\log\log n})\bigr)$ gap of
+Letwin--Sawhney (2026).
+
+The proof is completely elementary and self-contained. It avoids Koml\'os--Major--Tusn\'ady
+coupling, Royen's Gaussian correlation inequality, \v{S}id\'ak's inequality, Anderson's
+theorem, the Gaussian $(B)$-inequality, prolate spheroidal wave functions, and continuous
+Brownian motion. Instead, it establishes matching $O(L^2)$-precision bounds for the
+finite-degree Gaussian Laplace small-ball probability
+$\P(\sup_{s \ge 0}|G_n(s)| \le e^{-L}) = \exp\bigl(-\tfrac{2}{3\pi^2}L^3 + O(L^2)\bigr)$
+through three self-contained tools: (i) a uniform discrete Cauchy determinant upper bound
+proved by finite odd-harmonic potential regularization and completing a square against a
+shifted ramp; (ii) a direct quantile-grid upper bound at Laplace times $s \ge 2L$; and
+(iii) an independent-copy cube-collision lower bound combined with a moving cutoff at
+$s = L$ whose Brownian scaling cancels the $L^2 \log L$ term identically. A direct
+fourth-order finite-degree Lindeberg comparison then transfers the small-ball law to
+Rademacher signs. The entire theorem has been formally verified in Lean~4 using only
+Lean's three standard axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $\eps_1, \eps_2, \dots$ be i.i.d.\ Rademacher random variables with
+$\P(\eps_k = 1) = \P(\eps_k = -1) = \tfrac{1}{2}$, realized concretely as the binary
+digits $\eps_k(t) \in \{-1,+1\}$ of a uniform point $t \in (0,1)$. For each $n \ge 1$,
+define the supremum norm on $[-1,1]$ of the degree-$n$ Littlewood polynomial
+\[
+  M_n(t) \coloneqq \sup_{x \in [-1,1]} \left| \sum_{k=1}^{n} \eps_k(t)\, x^k \right|.
+\]
+In~\cite{Erdos1957} (recorded as Problem~\#524 on the Erd\H{o}s problems list), Erd\H{o}s
+asked for the almost-sure order of magnitude of $M_n(t)$ as $n \to \infty$, and in
+particular whether $M_n(t)/\sqrt{n}$ can fall below every negative power of $\log\log n$
+or instead has a stretched-exponential lower envelope. By the law of the iterated logarithm
+for random walks at the endpoints $x = \pm 1$ together with standard polynomial
+concentration~\cite{SalemZygmund1954}, the upper envelope is
+$\limsup_{n \to \infty} M_n(t)/\sqrt{2n\log\log n} = 1$ almost surely.
+
+The lower envelope is governed by the small-ball probability of the random Laplace profile
+near $x = \pm 1$. Writing $x = e^{-s/n}$ and $x = -e^{-s/n}$ for $s \ge 0$, the values of
+$\sum_{k=1}^n \eps_k x^k$ near the two endpoints decouple asymptotically into two
+independent copies of the finite-degree Laplace process. In the Gaussian counterpart,
+let $g_1, \dots, g_n$ be i.i.d.\ standard normal random variables and set
+\begin{equation}\label{eq:Gn-def}
+  G_n(s) \coloneqq \frac{1}{\sqrt{n}} \sum_{k=1}^{n} g_k e^{-ks/n}, \qquad s \ge 0.
+\end{equation}
+Recently, Letwin and Sawhney~\cite{LetwinSawhney2026} resolved Erd\H{o}s's question at the
+leading stretched-exponential scale, proving that almost surely
+\[
+  \liminf_{n \to \infty} \frac{\log\bigl(M_n(t)/\sqrt{n}\bigr)}{(\log\log n)^{1/3}}
+  = -\left(\frac{3\pi^2}{4}\right)^{1/3},
+\]
+with an explicit sub-leading multiplicative uncertainty of
+$\exp\bigl(O((\log\log n)^{1/6}\sqrt{\log\log\log n})\bigr)$. Their proof uses
+Koml\'os--Major--Tusn\'ady (KMT) strong approximation to pass to Brownian motion, spectral
+asymptotics of prolate/Hankel operators, and Royen's Gaussian correlation inequality.
+
+In this paper we remove the sub-leading gap entirely and determine the lower envelope up
+to a deterministic multiplicative constant $\Theta(1)$, using a completely elementary,
+finite-degree proof that requires none of KMT, Royen's GCI, \v{S}id\'ak's inequality,
+Anderson's theorem, the Gaussian $(B)$-inequality, or prolate spheroidal wave functions.
+
+Define the critical constant and elementary lower scale
+\begin{equation}\label{eq:scale-def}
+  a_* \coloneqq \left(\frac{3\pi^2}{4}\right)^{1/3}, \qquad
+  \psi(n) \coloneqq \sqrt{n}\,\exp\!\left(-a_* (\log\log n)^{1/3}\right).
+\end{equation}
+
+\begin{theorem}[Sharp upper and $\Theta(1)$ lower envelopes for Erd\H{o}s \#524]\label{thm:main}
+There exist deterministic constants $0 < c \le C < \infty$ such that, for
+Lebesgue-almost every $t \in (0,1)$, simultaneously:
+\begin{enumerate}
+  \item $\displaystyle \limsup_{n \to \infty} \frac{M_n(t)}{\sqrt{2n\log\log n}} = 1$;
+  \item eventually $c\,\psi(n) \le M_n(t)$, and frequently $M_n(t) \le C\,\psi(n)$; in
+        particular,
+        \[
+          c \le \liminf_{n \to \infty} \frac{M_n(t)}{\psi(n)} \le C;
+        \]
+  \item as an immediate corollary,
+        \[
+          \liminf_{n \to \infty}
+            \frac{\log\bigl(M_n(t)/\sqrt{n}\bigr)}{(\log\log n)^{1/3}} = -a_*.
+        \]
+\end{enumerate}
+\end{theorem}
+
+The analytical heart of Theorem~\ref{thm:main} is a sharp $O(L^2)$-precision estimate for
+the finite-degree Gaussian Laplace small-ball probability.
+
+\begin{theorem}[$O(L^2)$-precision finite-degree Gaussian small-ball law]\label{thm:smallball}
+There exist absolute constants $K, C_0 > 0$ and $L_0 \ge 2$ such that for every real
+$L \ge L_0$ and every integer $n \ge C_0 L^6 e^{4L}$,
+\begin{equation}\label{eq:smallball-theta1}
+  \exp\!\left(-\frac{2}{3\pi^2} L^3 - K L^2\right)
+  \le \P\!\left(\sup_{s \ge 0} |G_n(s)| \le e^{-L}\right)
+  \le \exp\!\left(-\frac{2}{3\pi^2} L^3 + K L^2\right).
+\end{equation}
+In fact, the upper bound holds already with $K = 4 + \pi/\sqrt{2}$,
+$L_0 = \max(2,\pi/\sqrt{2})$, and $n \ge e^{4L}$.
+\end{theorem}
+
+\begin{remark}[Why the $L^2\log L$ term cancels identically]\label{rem:cancellation}
+For the continuum Laplace transform $X(s) = \int_0^\infty e^{-su}\,dW_u$ of Brownian
+motion, $\E[X(s)X(s')] = \frac{1}{s+s'}$. Restricting to the fixed half-line $s \ge 1$
+produces a Cauchy Gram kernel $K_{ij} = \frac{1}{e^{t_i}+e^{t_j}}$ ($t_i \ge 0$), whose
+maximum scaled determinant satisfies
+\[
+  \sup_{m,\, t_1,\dots,t_m \ge 0} \log \det\bigl(e^u K(t)\bigr)
+  = \frac{(u + \log u)^3}{6\pi^2} + O(u^2)
+  = \frac{u^3}{6\pi^2} + \frac{u^2 \log u}{2\pi^2} + O(u^2).
+\]
+At $u = 2L$, the half-square-root determinant $\tfrac{1}{2}\log\det(e^{2L}K)$ would carry
+a logarithmic penalty $-\frac{2}{\pi^2} L^2 \log L$ for the $L^2$ Hilbert--Schmidt small
+ball and $-\frac{1}{\pi^2} L^2 \log L$ for $\sup_{s \ge 1}|X(s)| \le e^{-L}$.
+On the full half-line $s \ge 0$, however, one splits the supremum at the \emph{moving}
+cutoff $s = L$:
+\begin{itemize}
+  \item For $s \ge L$, Brownian scaling $X(L e^t) \stackrel{d}{=} L^{-1/2} X(e^t)$
+        inflates the tolerance from $\delta = e^{-L}$ to $r = \sqrt{L}\,e^{-L}$, so the
+        effective spectral parameter is
+        \[
+          u = \log\!\left(\frac{16}{r^2}\right) = 2L - \log L + \log 16.
+        \]
+        Consequently,
+        \[
+          u + \log u = 2L - \log L + \log(2L) + O(1) = 2L + O(1),
+        \]
+        and the $L^2\log L$ term in $(u+\log u)^3/(12\pi^2)$ cancels identically!
+  \item For $s \in [0,L]$, the analytic function $G_n(s)$ is determined up to an
+        exponentially small error by its first $d_0 = O(L)$ Taylor coefficients at $s=0$,
+        which contribute only $O(L^2)$ to the log-determinant.
+\end{itemize}
+Because $\tfrac{d}{dL}\bigl(\tfrac{2}{3\pi^2}L^3\bigr) = \tfrac{2}{\pi^2}L^2$, shifting
+$L = a_*(\log\log n)^{1/3}$ by a fixed additive constant $\pm B$ shifts the exponent by
+$\mp \frac{2B}{\pi^2}L^2$, dominating the $O(L^2)$ error in~\eqref{eq:smallball-theta1}
+and yielding a quadratic gain $\exp(\mp\gamma(\log\log n)^{2/3})$ around $(\log n)^{-1}$.
+This is precisely what produces a $\Theta(1)$ constant-factor envelope with zero power of
+$\log\log n$.
+\end{remark}
+
+\subsection*{Organization of the paper}
+Section~\ref{sec:cauchy} proves the uniform discrete Cauchy determinant upper bound
+(Theorem~\ref{thm:cauchy-det}). Section~\ref{sec:upper} establishes the matching
+finite-degree Gaussian small-ball upper bound via the moving quantile grid
+(Theorem~\ref{thm:gauss-upper}). Section~\ref{sec:lower} proves the independent-copy
+cube-collision lemma (Lemma~\ref{lem:cube-collision}) and uses it with the moving cutoff
+at $s = L$ to prove the matching lower bound (Theorem~\ref{thm:gauss-lower}).
+Section~\ref{sec:transfer} carries out the finite-degree fourth-order Lindeberg transfer,
+the $\Theta(1)$ Borel--Cantelli assembly, and the Salem--Zygmund upper envelope,
+completing Theorem~\ref{thm:main}. Section~\ref{sec:lean} summarizes the Lean~4
+formalization and module-by-module audit.
+
+\section{Uniform discrete Cauchy determinant upper bound}\label{sec:cauchy}
+
+For any $m \ge 1$ and $t = (t_1, \dots, t_m) \in [0,\infty)^m$, define the $m \times m$
+Cauchy matrix
+\[
+  K(t)_{ij} \coloneqq \frac{1}{e^{t_i} + e^{t_j}}, \qquad 1 \le i,j \le m.
+\]
+
+\begin{theorem}[Uniform Cauchy determinant ceiling]\label{thm:cauchy-det}
+For every real $u \ge 2$, every integer $m \ge 1$, and every configuration
+$t_1, \dots, t_m \ge 0$,
+\begin{equation}\label{eq:cauchy-det-upper}
+  \det\bigl(e^u K(t)\bigr)
+  \le \exp\!\left(\frac{(u + \log u)^3}{6\pi^2} + 50 u^2\right).
+\end{equation}
+\end{theorem}
+
+The proof is completely elementary and proceeds in three short steps.
+
+\begin{lemma}[Cauchy log-energy identity]\label{lem:cauchy-energy}
+If $t_1, \dots, t_m \in \R$ are distinct, then
+\[
+  \log \det\bigl(e^u K(t)\bigr)
+  = \sum_{i=1}^{m} \bigl(u - \log 2 - t_i\bigr)
+    - \sum_{1 \le i \neq j \le m} \log \coth\!\left(\frac{|t_i - t_j|}{2}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+By Cauchy's determinant formula applied to $a_i = e^{t_i} > 0$,
+\[
+  \det\bigl(e^u K(t)\bigr)
+  = e^{mu} \frac{\prod_{1 \le i < j \le m} (a_i - a_j)^2}{\prod_{i,j=1}^{m}(a_i + a_j)}
+  = \left(\prod_{i=1}^{m} \frac{e^u}{2 a_i}\right)
+    \prod_{1 \le i < j \le m} \left(\frac{a_i - a_j}{a_i + a_j}\right)^2.
+\]
+Since $|(e^{t_i} - e^{t_j})/(e^{t_i} + e^{t_j})| = \tanh(|t_i - t_j|/2)$, taking
+logarithms yields the identity.
+\end{proof}
+
+Next, recall the odd-harmonic series expansion valid for all $x > 0$:
+\[
+  \log \coth\!\left(\frac{x}{2}\right)
+  = \log \frac{1 + e^{-x}}{1 - e^{-x}}
+  = \sum_{j=0}^{\infty} \frac{2}{2j+1}\, e^{-(2j+1)x}.
+\]
+For $N \ge 1$, define the truncated odd-harmonic potential and its total mass
+\begin{equation}\label{eq:potential-def}
+  h_N(x) \coloneqq \sum_{j=0}^{N-1} \frac{2}{2j+1}\, e^{-(2j+1)|x|}, \qquad
+  A_N \coloneqq \int_{\R} h_N(x)\,dx = \sum_{j=0}^{N-1} \frac{4}{(2j+1)^2}.
+\end{equation}
+
+\begin{lemma}[Finite odd-harmonic regularization]\label{lem:reg}
+For every $u \ge 2$ and $N = \lfloor u \rfloor + 1$:
+\begin{enumerate}
+  \item $0 \le h_N(x) \le \log\coth(|x|/2)$ for all $x \neq 0$;
+  \item $\log u \le h_N(0) \le \log u + 4$;
+  \item $4 \le A_N \le \frac{\pi^2}{2}$ and $\frac{\pi^2}{2} - A_N \le \frac{1}{u}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) follows from positivity of every term in the odd-harmonic series. For part~(2),
+$h_N(0) = \sum_{j=0}^{N-1}\frac{2}{2j+1}$ satisfies
+$\log(2N+1) \le h_N(0) \le 2 + \log(2N-1)$ by comparing each $\frac{2}{2j+1}$ with
+$\log\frac{2j+3}{2j+1}$ and $\log\frac{2j+1}{2j-1}$; since $u \le N \le u + 1$,
+$2N-1 \le 3u$ and $2 + \log 3 \le 4$. For part~(3),
+$\sum_{j=0}^\infty \frac{4}{(2j+1)^2} = \frac{\pi^2}{2}$, the $j=0$ term is $4$, and the
+tail satisfies $\sum_{j=N}^\infty \frac{4}{(2j+1)^2} \le \sum_{j=N}^\infty
+\bigl(\frac{1}{j} - \frac{1}{j+1}\bigr) = \frac{1}{N} \le \frac{1}{u}$.
+\end{proof}
+
+\begin{lemma}[Shifted-ramp completing-the-square inequality]\label{lem:ramp}
+For every $m \ge 1$, every $t_1, \dots, t_m \ge 0$, every $N \ge 1$, and every $w \ge 0$,
+\begin{equation}\label{eq:potential-energy}
+  \sum_{i=1}^{m} (w - 1 - t_i)
+  \le \sum_{i=1}^{m}\sum_{j=1}^{m} h_N(t_i - t_j) + \frac{w^3}{12 A_N}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix a rate $k \ge 1$ and define the one-sided exponential feature
+$F_{k,t}(s) \coloneqq \1_{s > t}\, e^{-k(s-t)}$ and the ramp
+$R_w(s) \coloneqq (w - s)\,\1_{0 < s \le w}$. Direct integration gives
+\[
+  \int_{\R} F_{k,t}(s) F_{k,t'}(s)\,ds = \frac{e^{-k|t-t'|}}{2k}, \qquad
+  \int_{\R} R_w(s)^2\,ds = \frac{w^3}{3},
+\]
+and for every $t \ge 0$ (both when $t \le w$ and trivially when $t > w$, since $w-1-t < 0$),
+\[
+  \int_{\R} R_w(s) F_{k,t}(s)\,ds
+  = \left(\frac{w - t}{k} - \frac{1 - e^{-k(w-t)}}{k^2}\right)\1_{t \le w}
+  \ge \frac{w - 1 - t}{k}.
+\]
+Setting $X(s) = \sum_{i=1}^m F_{k,t_i}(s)$ and expanding
+$0 \le \int_{\R} (X(s) - b R_w(s))^2\,ds$ with $b = (2 A_N k)^{-1} > 0$ gives
+\[
+  \frac{4}{k^2} \sum_{i=1}^{m} (w - 1 - t_i)
+  \le A_N \sum_{i,l=1}^{m} \frac{2}{k} e^{-k|t_i - t_l|}
+    + \frac{4}{k^2}\cdot \frac{w^3}{12 A_N}.
+\]
+Summing over the odd rates $k = 2j+1$ for $0 \le j < N$ and dividing by $A_N > 0$ yields
+\eqref{eq:potential-energy}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cauchy-det}]
+If $t_i = t_j$ for some $i \neq j$, then $\det(e^u K(t)) = 0$ and \eqref{eq:cauchy-det-upper}
+is trivial. Otherwise $t_1, \dots, t_m \ge 0$ are distinct. Take $N = \lfloor u \rfloor + 1$,
+$z = u + \log u$, and $w = z + 5$. By Lemma~\ref{lem:reg}(2),
+$u + h_N(0) \le u + \log u + 4 = w - 1$. Applying Lemma~\ref{lem:cauchy-energy},
+Lemma~\ref{lem:reg}(1), and Lemma~\ref{lem:ramp} gives
+\begin{align*}
+  \log\det\bigl(e^u K(t)\bigr)
+  &\le \sum_{i=1}^{m} \bigl(u + h_N(0) - t_i\bigr)
+     - \sum_{i,j=1}^{m} h_N(t_i - t_j) \\
+  &\le \sum_{i=1}^{m} (w - 1 - t_i) - \sum_{i,j=1}^{m} h_N(t_i - t_j)
+   \le \frac{w^3}{12 A_N}.
+\end{align*}
+Write $A = \pi^2/2$. Since $A_N \ge 4$, $A \ge 1$, and $A - A_N \le 1/u$ by
+Lemma~\ref{lem:reg}(3), we have $\frac{1}{A_N} \le \frac{1}{A} + \frac{1}{u}$. Because
+$u \ge 2$, we have $z \le 2u$ and $w = z + 5 \le 5u$, so $w^3/u \le 125 u^2$ and
+$w^3 - z^3 = 15z^2 + 75z + 125 \le 400 u^2$. Hence
+\[
+  \frac{w^3}{12 A_N}
+  \le \frac{z^3}{12 A} + \frac{w^3 - z^3}{12 A} + \frac{w^3}{12 u}
+  \le \frac{(u + \log u)^3}{6\pi^2} + 50 u^2. \qedhere
+\]
+\end{proof}
+
+\section{Moving quantile-grid small-ball upper bound}\label{sec:upper}
+
+To prove the upper bound in Theorem~\ref{thm:smallball}, we evaluate the finite-degree
+Gaussian profile $G_n(s)$ on an explicit deterministic grid of times $s_i \ge 2L$. No
+independent tail extension beyond $n$ is needed: sampling at $s_i \ge 2L$ automatically
+makes the continuum tail error $e^{-(s_i+s_j)}/(s_i+s_j) \le e^{-4L}$ negligible.
+
+\begin{lemma}[Regularized Gaussian Chernoff small-ball inequality]\label{lem:pivot-upper}
+Let $0 < s_1, \dots, s_m$ and $\delta > 0$. Write $\Sigma_n(i,j) = \E[G_n(s_i)G_n(s_j)]$
+and $K(i,j) = (s_i + s_j)^{-1}$. If $|\Sigma_n(i,j) - K(i,j)| \le e$ for all $i,j$ with
+$m e \le \delta^2$, then
+\begin{equation}\label{eq:pivot-upper}
+  \P\!\left(\sup_{s \ge 0}|G_n(s)| \le \delta\right)\,\sqrt{\det K}
+  \le e^{m/2}\, \delta^m.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $Y = (G_n(s_1), \dots, G_n(s_m)) \sim N(0, \Sigma_n)$. On the event
+$\{\|Y\|_\infty \le \delta\}$ we have $\|Y\|_2^2 \le m\delta^2$, so for any $s \ge 0$,
+Markov's inequality and the Gaussian Laplace transform give
+\[
+  e^{-s m \delta^2}\,\P(\|Y\|_\infty \le \delta)
+  \le \E\bigl[e^{-s\|Y\|_2^2}\bigr]
+  = \det(I_m + 2s\Sigma_n)^{-1/2}.
+\]
+Choosing $s = (2\delta^2)^{-1}$ yields
+\[
+  e^{-m/2}\,\P(\|Y\|_\infty \le \delta)
+  \le \frac{\delta^m}{\sqrt{\det(\delta^2 I_m + \Sigma_n)}}.
+\]
+By Gershgorin's bound, the entrywise error $|\Sigma_n(i,j) - K(i,j)| \le e$ implies
+$\|\Sigma_n - K\|_{\mathrm{op}} \le m e \le \delta^2$, so $\delta^2 I_m + \Sigma_n \succeq K$
+in the Loewner order. Hence $\det(\delta^2 I_m + \Sigma_n) \ge \det K$, which
+gives~\eqref{eq:pivot-upper}.
+\end{proof}
+
+\begin{lemma}[Deterministic quantile-grid determinant lower bound]\label{lem:quantile-witness}
+Let $a = \pi/\sqrt{2}$, $L \ge \max(2, a)$, $m = \lfloor L^2/a^2 \rfloor$, and
+$H = L + \tfrac{1}{2}\log(2L)$. Define log-times
+\[
+  t_j \coloneqq 2H - 2a\sqrt{j+1}, \qquad 0 \le j < m,
+\]
+and original Laplace times $s_j \coloneqq e^{t_j}$. Then $s_j \ge 2L$ for every $0 \le j < m$,
+and the Cauchy matrix $K_{ij} = (s_i + s_j)^{-1}$ satisfies
+\begin{equation}\label{eq:pivot-product}
+  \frac{1}{2}\log \det K
+  \ge m\left(-H + \frac{1}{2}\log(2L)\right)
+    + \frac{L^3}{3a^2} - (4 + a)L^2 + \frac{m}{2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $j+1 \le m \le L^2/a^2$, we have $2a\sqrt{j+1} \le 2L$, and therefore
+$t_j \ge 2H - 2L = \log(2L)$, i.e.\ $s_j = e^{t_j} \ge 2L$ for every $0 \le j < m$.
+By the Cholesky/Blaschke factorization of the Cauchy Gram matrix,
+$\sqrt{\det K} = \prod_{i=0}^{m-1} |\phi_i(s_i)|$, where the $i$-th diagonal pivot satisfies
+\[
+  |\phi_i(s_i)|
+  = \frac{e^{-t_i/2}}{\sqrt{2}} \prod_{j=0}^{i-1} \tanh\!\left(\frac{t_j - t_i}{2}\right)
+  = \frac{e^{-t_i/2}}{\sqrt{2}}
+    \exp\!\left(-\sum_{j=0}^{i-1} \log\coth\!\left(\frac{t_j - t_i}{2}\right)\right).
+\]
+For each $0 \le j < i$, rationalizing the difference of square roots gives the spacing bound
+\[
+  t_j - t_i = 2a\bigl(\sqrt{i+1} - \sqrt{j+1}\bigr)
+  = \frac{2a(i-j)}{\sqrt{i+1} + \sqrt{j+1}}
+  \ge \frac{a}{\sqrt{i+1}}\,(i-j) = d_i (i-j),
+\]
+where $d_i = a/\sqrt{i+1}$. Because each odd exponential $e^{-(2r+1)x}$ is convex and
+decreasing, it lies above its tangent on every centered cell
+$[(k-\tfrac{1}{2})d_i, (k+\tfrac{1}{2})d_i]$ ($k \ge 1$). Summing over $k \ge 1$ bounds
+the interaction sum by the integral over $[d_i/2, \infty)$:
+\[
+  \sum_{j=0}^{i-1} \log\coth\!\left(\frac{t_j - t_i}{2}\right)
+  \le \frac{1}{d_i} \int_{d_i/2}^{\infty} \log\coth\!\left(\frac{x}{2}\right) dx
+  \le \frac{\pi^2}{4 d_i} - \frac{1}{2}\log\!\left(\frac{2}{d_i}\right)
+  = \frac{a\sqrt{i+1}}{2} - \frac{1}{2}\log\!\left(\frac{2\sqrt{i+1}}{a}\right).
+\]
+Splitting $\log(2L) = \log(2/d_i) + \log(aL/\sqrt{i+1})$ and using
+$\log(aL/\sqrt{i+1}) \le aL/\sqrt{i+1}$ together with $-t_i/2 = -H + a\sqrt{i+1}$ and
+$1/\sqrt{2} \ge e^{-1}$, the $i$-th log-pivot is bounded below by
+\[
+  \log|\phi_i(s_i)|
+  \ge -H + \frac{1}{2}\log(2L) + \frac{a\sqrt{i+1}}{2} - 1 - \frac{aL}{2\sqrt{i+1}}.
+\]
+Summing over $0 \le i < m$ using $\sum_{i=0}^{m-1} \sqrt{i+1} \ge \frac{2}{3}m^{3/2}$ and
+$\sum_{i=0}^{m-1} (i+1)^{-1/2} \le 2\sqrt{m} \le 2L$, together with
+$\sqrt{m} \ge L/a - 1$ and $m \le L^2$, gives~\eqref{eq:pivot-product} with explicit
+remainder $-(4+a)L^2$.
+\end{proof}
+
+\begin{theorem}[Finite-degree Gaussian small-ball upper bound]\label{thm:gauss-upper}
+For every $L \ge \max(2, \pi/\sqrt{2})$ and every integer $n \ge e^{4L}$,
+\[
+  \P\!\left(\sup_{s \ge 0} |G_n(s)| \le e^{-L}\right)
+  \le \exp\!\left(-\frac{2}{3\pi^2} L^3 + \left(4 + \frac{\pi}{\sqrt{2}}\right) L^2\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Take the $m = \lfloor 2L^2/\pi^2 \rfloor \le L^2$ times $s_j \ge 2L$ from
+Lemma~\ref{lem:quantile-witness}. For every pair $(i,j)$, let $z = s_i + s_j \ge 4L \ge 1$.
+Comparing the right-endpoint Riemann sum $\Sigma_n(i,j) = \frac{1}{n}\sum_{k=1}^n e^{-kz/n}$
+with $\int_0^1 e^{-zx}\,dx = (1 - e^{-z})/z$ gives
+\[
+  |\Sigma_n(i,j) - (s_i + s_j)^{-1}|
+  \le \frac{1}{n} + \frac{e^{-z}}{z}
+  \le e^{-4L} + e^{-4L} = 2 e^{-4L}.
+\]
+Since $2m \le 2L^2 \le e^{2L}$, we have $m \cdot 2e^{-4L} \le e^{-2L} = \delta^2$ with
+$\delta = e^{-L}$. Applying Lemma~\ref{lem:pivot-upper} and
+Lemma~\ref{lem:quantile-witness} yields
+\[
+  \log \P\!\left(\sup_{s \ge 0} |G_n(s)| \le e^{-L}\right)
+  \le \frac{m}{2} - m L - \left(m\bigl(-H + \tfrac{1}{2}\log(2L)\bigr)
+      + \frac{L^3}{3a^2} - (4+a)L^2 + \frac{m}{2}\right)
+  = -\frac{2}{3\pi^2} L^3 + \left(4 + \frac{\pi}{\sqrt{2}}\right)L^2,
+\]
+because $-H + \tfrac{1}{2}\log(2L) = -L$ and $3a^2 = 3\pi^2/2$.
+\end{proof}
+
+\section{Independent-copy cube-collision lower bound}\label{sec:lower}
+
+To prove the matching lower bound in Theorem~\ref{thm:smallball} without Royen's Gaussian
+correlation inequality, \v{S}id\'ak's inequality, or Anderson's theorem, we introduce an
+elementary pigeonhole-and-symmetry argument on two independent copies of the finite
+Gaussian vector $g \sim N(0, I_n)$.
+
+\begin{lemma}[Independent-copy cube-collision lemma]\label{lem:cube-collision}
+Let $g \sim N(0, I_n)$, let $Z \in \R^{k \times n}$ be any real matrix (possibly rank
+deficient), and let $B \subset \R^n$ be a measurable event with $\P(g \in B) \ge 3/4$.
+Then
+\begin{equation}\label{eq:cube-collision}
+  \P\!\left(\|Z g\|_\infty \le \frac{1}{\sqrt{2}}\ \text{and}\ 
+    \exists\, x,y \in B \text{ with } g = \frac{x - y}{\sqrt{2}}\right)
+  \ge \frac{1}{4\,\bigl(3\sqrt{2\pi e}\bigr)^k \sqrt{\det(I_k + Z Z^\top)}}.
+\end{equation}
+In particular, for any seminorm $p$ on $\R^n$ bounded by $h$ on $B$, the event in
+\eqref{eq:cube-collision} implies both $\|Z g\|_\infty \le 1/\sqrt{2}$ and
+$p(g) \le \sqrt{2}\,h$.
+\end{lemma}
+
+\begin{proof}
+Let $\Sigma = Z Z^\top \succeq 0$ and $A = (I_k + \Sigma)^{-1/2}$. Define the ellipsoids
+\[
+  E \coloneqq \{v \in \R^k : \|A v\|_2 \le 2\sqrt{k}\}, \qquad
+  U \coloneqq \{v \in \R^k : \|A v\|_2 \le 3\sqrt{k}\}.
+\]
+Since $Z g \sim N(0, \Sigma)$, we have
+$\E\|A Z g\|_2^2 = \operatorname{tr}\bigl((I_k + \Sigma)^{-1}\Sigma\bigr) \le k$, so
+Markov's inequality gives $\P(Z g \in E) \ge 1 - \frac{k}{4k} = \frac{3}{4}$. By union
+bound with $\P(g \in B) \ge 3/4$, we obtain $\P(g \in B,\; Z g \in E) \ge 1/2$.
+
+Partition $\R^k$ into half-open unit cubes $Q_m = \prod_{j=1}^k [m_j, m_j + 1)$ for
+$m \in \Z^k$, and let $\mathcal{I} = \{m \in \Z^k : Q_m \cap E \neq \emptyset\}$. For
+every $m \in \mathcal{I}$ and $v \in Q_m$, picking $v' \in Q_m \cap E$ gives
+$\|A(v - v')\|_2 \le \|v - v'\|_2 \le \sqrt{k}$ (since $0 \prec A \preceq I_k$), hence
+$\|A v\|_2 \le \|A v'\|_2 + \sqrt{k} \le 3\sqrt{k}$, so $\bigsqcup_{m \in \mathcal{I}} Q_m
+\subseteq U$. Comparing $k$-dimensional Lebesgue volumes and using
+$\operatorname{vol}(B_2^k(R)) \le (R\sqrt{2\pi e/k})^k$ yields
+\[
+  |\mathcal{I}|
+  = \operatorname{vol}\!\left(\bigsqcup_{m \in \mathcal{I}} Q_m\right)
+  \le \operatorname{vol}(U)
+  = \sqrt{\det(I_k + \Sigma)}\,\operatorname{vol}\bigl(B_2^k(3\sqrt{k})\bigr)
+  \le \bigl(3\sqrt{2\pi e}\bigr)^k \sqrt{\det(I_k + \Sigma)}.
+\]
+Now let $g, g' \sim N(0, I_n)$ be independent, and set $C_m = \{x \in B : Z x \in Q_m\}$
+for $m \in \mathcal{I}$. The events $C_m$ are pairwise disjoint and satisfy
+$\sum_{m \in \mathcal{I}} \P(C_m) = \P(g \in B,\; Z g \in E) \ge 1/2$. By
+Cauchy--Schwarz,
+\[
+  \P\!\left(\exists\, m \in \mathcal{I} : g \in C_m \text{ and } g' \in C_m\right)
+  = \sum_{m \in \mathcal{I}} \P(C_m)^2
+  \ge \frac{\bigl(\sum_{m \in \mathcal{I}} \P(C_m)\bigr)^2}{|\mathcal{I}|}
+  \ge \frac{1}{4 |\mathcal{I}|}.
+\]
+Finally, by rotational invariance of $(g, g')$, the normalized difference
+$\tilde g = (g - g')/\sqrt{2}$ has law $N(0, I_n)$. Whenever $g, g' \in C_m$, both lie in
+$B$ and $\|Z g - Z g'\|_\infty \le 1$, so $\|Z \tilde g\|_\infty \le 1/\sqrt{2}$. This
+establishes~\eqref{eq:cube-collision}. The seminorm transfer follows immediately from the
+triangle inequality: $p((x-y)/\sqrt{2}) \le (p(x) + p(y))/\sqrt{2} \le \sqrt{2}\,h$.
+\end{proof}
+
+We now apply Lemma~\ref{lem:cube-collision} once to control $\sup_{s \ge 0} |G_n(s)|$
+using the moving cutoff at $s = L$. Write $\delta = e^{-L}$ and $r = \sqrt{L}\,\delta$.
+
+\begin{proposition}[Two-chart analytic discretization at $s = L$]\label{prop:two-chart}
+For all sufficiently large $L$, there exist integers $b = \Theta(L)$, $M = \Theta(L)$,
+and $d_0 = \Theta(L)$ (so $m = b(M+1) = O(L^2)$ and $k = m + d_0 = O(L^2)$), a mesh of
+log-times $0 \le \tau_1, \dots, \tau_m$ on the long chart $s = L e^\tau \ge L$, and a
+measurable residual event $B \subset \R^n$ with $\P(g \in B) \ge 3/4$, such that for
+every $n \ge C_0 L^6 e^{4L}$:
+\begin{enumerate}
+  \item \emph{(Long chart $s \ge L$)} Each unit slab $\tau \in [j, j+1]$ ($0 \le j < b$)
+        is discretized by a degree-$M$ cosine/Chebyshev mesh of $M+1$ evaluations of
+        $G_n(L e^\tau)$ scaled by $4\sqrt{L}/r = 4/\delta$. Beyond $\tau \ge b$, the
+        entire tail is controlled as a $0$-term residual. On $B$, the long-chart Taylor
+        and tail residuals have seminorm bounded so that for any $x,y \in B$ whose scaled
+        long-mesh coordinates differ by at most $1$, the normalized difference
+        $g = (x-y)/\sqrt{2}$ satisfies $\sup_{s \ge L} |G_n(s)| \le \delta$.
+  \item \emph{(Short chart $s \in [0,L]$)} The first $d_0$ Taylor coefficients
+        $c_j(g) = \frac{1}{j!\sqrt{n}} \sum_{k=1}^n g_k (-k/n)^j$ ($0 \le j < d_0$)
+        are scaled by $a^{-1} = 2 e^{2L}$. On $B$, the remainder
+        $\sum_{j \ge d_0} |c_j(g)| L^j$ is small enough that whenever both $x,y \in B$
+        have scaled short-chart coordinates within $1$, the normalized difference
+        $g = (x-y)/\sqrt{2}$ satisfies $\sup_{s \in [0,L]} |G_n(s)| \le \delta$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Sketch of the verified discretization]
+On each unit log-slab $s \in [L e^j, L e^{j+1}]$, writing $s = L e^j (1 + v)$ for
+$v \in [0, e-1]$ expands $G_n(s)$ as a power series in $v$ around the slab midpoint;
+bounding the expected supremum of the remainder beyond degree $d$ by
+$C e^{-j/2} 2^{-d}$ (via Cauchy--Schwarz on each coefficient variance and the geometric
+decay of the binomial/Laguerre weights) lets Markov's inequality place all $b$ slabs plus
+the far tail $j \ge b$ inside a single measurable good event of probability $\ge 7/8$.
+On each retained degree-$M$ polynomial, $M+1$ Chebyshev/cosine evaluations control the
+uniform norm on the slab up to an explicit Lebesgue factor absorbed into the scaling.
+On the short chart $s \in [0,L]$, $|c_j(g)|$ has variance $\le (j!)^{-2}$, so choosing
+$d_0 = \Theta(L)$ makes the expected tail $\sum_{j \ge d_0} \E|c_j(g)| L^j$ exponentially
+small in $L$, placing it in a good event of probability $\ge 7/8$. Intersecting gives
+$\P(B) \ge 3/4$. See \texttt{LongAnalyticChart.lean}, \texttt{CosineMesh.lean},
+\texttt{ShortAnalyticChart.lean}, and \texttt{ChartCollision.lean} for all explicit
+constants.
+\end{proof}
+
+\begin{theorem}[Finite-degree Gaussian small-ball lower bound]\label{thm:gauss-lower}
+There exist absolute constants $K, C_0 > 0$ and $L_0 \ge 2$ such that for every
+$L \ge L_0$ and every integer $n \ge C_0 L^6 e^{4L}$,
+\begin{equation}\label{eq:gauss-lower}
+  \P\!\left(\sup_{s \ge 0} |G_n(s)| \le e^{-L}\right)
+  \ge \exp\!\left(-\frac{2}{3\pi^2} L^3 - K L^2\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Stack the $m$ scaled long-chart rows $Z_{\mathrm{long}} \in \R^{m \times n}$ and the
+$d_0$ scaled short-chart rows $Z_{\mathrm{short}} \in \R^{d_0 \times n}$ into a single
+observation matrix $Z \in \R^{(m+d_0) \times n}$ and apply Lemma~\ref{lem:cube-collision}
+with the good event $B$ from Proposition~\ref{prop:two-chart}. The collision event implies
+$\sup_{s \ge 0} |G_n(s)| \le e^{-L}$, so it remains to upper-bound
+$\det(I_{m+d_0} + Z Z^\top)$.
+
+First, by the Schur complement inequality and Hadamard's inequality for positive definite
+block matrices,
+\[
+  \det(I_{m+d_0} + Z Z^\top)
+  \le \det(I_m + Z_{\mathrm{long}} Z_{\mathrm{long}}^\top)
+      \cdot \det(I_{d_0} + Z_{\mathrm{short}} Z_{\mathrm{short}}^\top).
+\]
+Each row of $Z_{\mathrm{short}}$ has squared Euclidean norm at most $a^{-2} = 4 e^{4L}$,
+so Hadamard's inequality bounds the short-chart factor by
+\[
+  \det(I_{d_0} + Z_{\mathrm{short}} Z_{\mathrm{short}}^\top)
+  \le \bigl(1 + 4 e^{4L}\bigr)^{d_0}
+  \le \exp\bigl(d_0(5 + 4L)\bigr) = \exp\bigl(O(L^2)\bigr),
+\]
+since $d_0 = O(L)$.
+
+Second, for the long-chart Gram matrix, the entries of
+$Z_{\mathrm{long}} Z_{\mathrm{long}}^\top$ are
+$\frac{16}{r^2} L\,\Sigma_n(L e^{\tau_i}, L e^{\tau_j})$.
+By comparison of the Riemann sum with the truncated continuum integral
+$\int_0^1 e^{-L(e^{\tau_i}+e^{\tau_j})x}\,dx$, the finite-degree matrix satisfies
+\[
+  \left|L\,\Sigma_n(L e^{\tau_i}, L e^{\tau_j})
+    - \frac{1 - e^{-L(e^{\tau_i}+e^{\tau_j})}}{e^{\tau_i} + e^{\tau_j}}\right|
+  \le \frac{L}{n}.
+\]
+The omitted continuum tail $\frac{e^{-L(e^{\tau_i}+e^{\tau_j})}}{e^{\tau_i}+e^{\tau_j}}
+= \int_1^\infty e^{-L(e^{\tau_i}+e^{\tau_j})x}\,dx$ is positive semidefinite! Therefore,
+writing $e^u = 16/r^2 = 16 L^{-1} e^{2L}$ and $K_{ij} = (e^{\tau_i}+e^{\tau_j})^{-1}$,
+we have the Loewner upper bound
+\[
+  I_m + Z_{\mathrm{long}} Z_{\mathrm{long}}^\top
+  \preceq \left(1 + m \frac{16 L}{r^2 n}\right) I_m + e^u K(\tau).
+\]
+Since $m = O(L^2)$, $16L/r^2 = 16 e^{2L}$, and $n \ge C_0 L^6 e^{4L}$, the error term
+satisfies $m \cdot 16 e^{2L}/n \le 1/2$, whence
+$I_m + Z_{\mathrm{long}} Z_{\mathrm{long}}^\top \preceq \frac{3}{2}(I_m + e^u K(\tau))$.
+
+Expanding $\det(I_m + e^u K(\tau))$ as the sum of all $2^m$ principal minors and applying
+Theorem~\ref{thm:cauchy-det} to every principal submatrix (which is again a Cauchy matrix
+on a subset of the nodes $\tau_i \ge 0$) gives
+\[
+  \det\bigl(I_m + Z_{\mathrm{long}} Z_{\mathrm{long}}^\top\bigr)
+  \le \left(\frac{3}{2}\right)^m \cdot 2^m
+      \exp\!\left(\frac{(u + \log u)^3}{6\pi^2} + 50 u^2\right)
+  \le \exp\!\left(3m + \frac{(u + \log u)^3}{6\pi^2} + 50 u^2\right).
+\]
+Crucially, because $u = 2L - \log L + \log 16$ satisfies $u \le 3L$ and
+\[
+  u + \log u = 2L - \log L + \log 16 + \log(2L - \log L + \log 16)
+  \le 2L + \log 48,
+\]
+the $L^2\log L$ term cancels identically:
+\[
+  \frac{1}{2} \cdot \frac{(u + \log u)^3}{6\pi^2}
+  \le \frac{(2L + \log 48)^3}{12\pi^2}
+  = \frac{2}{3\pi^2} L^3 + O(L^2).
+\]
+Since $m + d_0 = O(L^2)$, the prefactor $4(3\sqrt{2\pi e})^{m+d_0}$ and the $3m/2$,
+$25 u^2$, and short-chart factors all contribute $O(L^2)$ to the exponent. Taking square
+roots and substituting into~\eqref{eq:cube-collision} yields~\eqref{eq:gauss-lower}.
+\end{proof}
+
+\section{Finite-degree Lindeberg transfer and $\Theta(1)$ assembly}\label{sec:transfer}
+
+\subsection{Fourth-order Lindeberg comparison and two-endpoint pairing}
+Instead of coupling the Rademacher partial sums to Brownian motion via KMT, we transfer
+the finite-degree Gaussian small-ball law (Theorem~\ref{thm:smallball}) directly to the
+degree-$n$ Rademacher polynomial $P_n(x) = \sum_{k=1}^n \eps_k x^k$ on $[-1,1]$.
+
+By symmetry of $x \in [-1,1]$, separate the even and odd index sums:
+\[
+  P_n(x) = \sum_{2j \le n} \eps_{2j} x^{2j} + x \sum_{2j-1 \le n} \eps_{2j-1} x^{2j-2}.
+\]
+Evaluating on $[0,1]$ and $[-1,0]$ simultaneously corresponds to the sums and differences
+of two independent random Laplace profiles of degree $\lfloor n/2 \rfloor$, and for
+$x \in [-\theta, \theta]$ away from the endpoints ($\theta = e^{-L_n/n}$ for appropriate
+interior cutoff) the polynomial is exponentially smaller with overwhelming probability.
+On a finite mesh of points near $x = \pm 1$, we replace the i.i.d.\ Rademacher signs
+$\eps_k$ one by one with i.i.d.\ standard Gaussians $g_k$ inside a smooth test function of
+the mesh maximum (using fourth-order Taylor expansion in each coordinate, matching the
+first three moments $\E[\eps_k^r] = \E[g_k^r]$ for $r=1,2,3$ and bounding the fourth
+moment term by $O(n^{-1})$). Combining this finite-degree Lindeberg estimate with
+Gaussian smoothing and two-endpoint pairing yields, for any fixed $a, c > 0$ and relative
+radius slack $\rho \in (0,1)$,
+\begin{equation}\label{eq:two-endpoint}
+  \P\!\left(\sup_{s \ge 0} |G_{\lfloor n/2 \rfloor}(s)| \le (1-\rho) r_n\right)^2 - n^{-1/2}
+  \le \P\bigl(M_n \le c\,\sqrt{n}\,e^{-a(\log\log n)^{1/3}}\bigr)
+  \le \P\!\left(\sup_{s \ge 0} |G_{\lfloor n/2 \rfloor}(s)| \le (1+\rho) r_n\right)^2 + n^{-1/2},
+\end{equation}
+eventually as $n \to \infty$, where $r_n = c e^{-a(\log\log n)^{1/3}}$.
+
+\subsection{Why a constant multiplier produces a quadratic gain}
+Set $x_n = a_* (\log\log n)^{1/3}$, so $2 \cdot \frac{2}{3\pi^2} x_n^3 = \log\log n$ and
+$\exp(-2\cdot \frac{2}{3\pi^2} x_n^3) = (\log n)^{-1}$. Let $K$ be the constant in
+Theorem~\ref{thm:smallball} and pick a large fixed constant $B = \frac{2K+3}{2/\pi^2} + 3$.
+Set $c_{\mathrm{lo}} = \frac{2}{3} e^{-B}$ and $c_{\mathrm{hi}} = 2 e^B$, and take
+$\rho = \tfrac{1}{2}$ in~\eqref{eq:two-endpoint}. Then:
+\begin{itemize}
+  \item $(1 + \tfrac{1}{2}) c_{\mathrm{lo}} e^{-x_n} = e^{-(x_n + B)}$, so
+        Theorem~\ref{thm:smallball} (upper bound) squares to
+        \[
+          \exp\!\left(-\frac{4}{3\pi^2}(x_n + B)^3 + 2K(x_n+B)^2\right)
+          = \frac{1}{\log n} \exp\!\left(-\left(\frac{4B}{\pi^2} - 2K\right)x_n^2 + O(x_n)\right)
+          \le \frac{1}{\log n}\, e^{-2 x_n^2}.
+        \]
+  \item $(1 - \tfrac{1}{2}) c_{\mathrm{hi}} e^{-x_n} = e^{-(x_n - B)}$, so
+        Theorem~\ref{thm:smallball} (lower bound) squares to
+        \[
+          \exp\!\left(-\frac{4}{3\pi^2}(x_n - B)^3 - 2K(x_n-B)^2\right)
+          = \frac{1}{\log n} \exp\!\left(+\left(\frac{4B}{\pi^2} - 2K\right)x_n^2 - O(x_n)\right)
+          \ge \frac{1}{\log n}\, e^{+2 x_n^2}.
+        \]
+\end{itemize}
+Since $n^{-1/2} \ll (\log n)^{-1} e^{-2x_n^2}$, we obtain the sharp two-multiplier
+estimate (\texttt{thetaOne\_two\_multipliers}): for all sufficiently large $n$,
+\begin{equation}\label{eq:two-mult}
+  \P\bigl(M_n \le c_{\mathrm{lo}}\,\psi(n)\bigr) \le \frac{e^{-x_n^2}}{\log n},
+  \qquad
+  \P\bigl(M_n \le c_{\mathrm{hi}}\,\psi(n)\bigr) \ge \frac{e^{+x_n^2}}{\log n}.
+\end{equation}
+
+\subsection{Dense dyadic blocks, sparse stretched blocks, and upper envelope}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{Eventual lower bound.}
+On each dyadic block $[2^k, 2^{k+1})$, partition the degrees into $J_k = \lceil q_k \rceil$
+sub-blocks of length $H_k = \lceil 2^k/q_k \rceil$, with
+$q_k = \exp(D s_k)$ where $s_k = (\log\log 2^k)^{1/3}$ and $D = 2(a_* + a_*^2) + 1$.
+If $M_n < (c_{\mathrm{lo}}/3)\psi(n)$ for some $n \in [2^k + i H_k, 2^k + (i+1)H_k)$, then
+either $M_{2^k+iH_k} \le c_{\mathrm{lo}}\psi(2^k+iH_k)$ or the maximal polynomial
+increment over the sub-block of length $H_k$ exceeds
+$u_k = \frac{c_{\mathrm{lo}}}{3} e^{-a_*} \sqrt{2^k} e^{-(a_*+a_*^2)s_k}$.
+By the sub-Gaussian maximal increment bound (\texttt{MaximalIncrements.lean}), the
+increment failure probability is at most $8\exp(-u_k^2/(2H_k)) \le 8(\log 2^k)^{-1}
+e^{-a_*^2 s_k^2}$. Summing over $0 \le i < J_k$ and using~\eqref{eq:two-mult} gives total
+dyadic failure probability
+\[
+  O\!\left(\frac{q_k e^{-a_*^2 s_k^2}}{k}\right)
+  = O\!\left(\frac{\exp(D s_k - a_*^2 s_k^2)}{k}\right)
+  = O\!\left(\frac{1}{k (\log k)^2}\right),
+\]
+which is summable in $k$! By the first Borel--Cantelli lemma, almost surely
+$M_n \ge (c_{\mathrm{lo}}/3)\psi(n)$ for all sufficiently large $n$.
+
+\emph{Frequent upper bound.}
+Define a stretched sequence $N_j$ with consecutive gaps growing fast enough that
+$\sum_j \P(M_{N_{j+1} - N_j} \le c_{\mathrm{hi}} \psi(N_{j+1})) = \infty$ (using the
+second inequality of~\eqref{eq:two-mult}, where the $+x_n^2$ quadratic gain overwhelms
+the geometric stretching factor) while the prefix noise
+$\P(M_{N_j} > \psi(N_{j+1}))$ is summable in $j$ (by sub-Gaussian concentration of $M_{N_j}$
+at scale $\sqrt{N_j \log N_j} \ll \psi(N_{j+1})$). Since the shifted block polynomials
+$\sum_{k=N_j+1}^{N_{j+1}} \eps_k x^{k - N_j}$ are mutually independent across $j$, the
+second Borel--Cantelli lemma together with the triangle inequality yields
+$M_{N_{j+1}} \le (1 + c_{\mathrm{hi}} e^{a_*})\psi(N_{j+1})$ for infinitely many $j$
+almost surely.
+
+\emph{Upper envelope and logarithmic corollary.}
+The upper envelope $\limsup_{n \to \infty} M_n(t)/\sqrt{2n\log\log n} = 1$ follows from
+the law of the iterated logarithm at $x = 1$ (lower bound on $\limsup$) combined with
+dyadic maximal concentration on $[-1,1]$ (\texttt{WalkLIL.lean}, \texttt{UpperEnvelope.lean}).
+Finally, for any $a > a_*$, $\psi(n) \gg \sqrt{n} e^{-a(\log\log n)^{1/3}}$, while for
+$0 < a < a_*$, $\psi(n) \ll \sqrt{n} e^{-a(\log\log n)^{1/3}}$, so the sharp
+logarithmic liminf $-a_*$ follows immediately from part~(2).
+\end{proof}
+
+\section{Formal verification in Lean~4}\label{sec:lean}
+
+The entire proof of Theorems~\ref{thm:main}--\ref{thm:gauss-lower} has been formalized
+and kernel-checked in Lean~4 (\texttt{leanprover/lean4:v4.30.0-rc2}, Mathlib commit
+\texttt{5450b53e5ddc75d46418fabb605edbf36bd0beb6}) in the standalone repository
+\texttt{Erdos524}. The minimal dependency closure of the final endpoint file
+\texttt{Erdos/Problem524/Final.lean} consists of 114 Lean modules (26,648 lines),
+including 51 modules in \texttt{Erdos/Problem524/} and a compact probability subset from
+\texttt{Erdos/Problem520/} and \texttt{Erdos/Problem1144/} (with no prime number theorem,
+sieve, or third-party Lean ports).
+
+Every public theorem in \texttt{Erdos/Problem524/Final.lean} is unconditional (zero
+unproved hypotheses, zero \texttt{sorry}) and depends on exactly Lean's three standard
+axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Table~\ref{tab:lean-map}
+records the correspondence between the theorems in this paper and the checked Lean
+declarations.
+
+\begin{table}[ht]
+\centering
+\caption{Paper-to-Lean correspondence in \texttt{Erdos524}. Every listed theorem is
+audited in \texttt{Audit.lean} to depend on exactly \texttt{[propext, Classical.choice, Quot.sound]}.}
+\label{tab:lean-map}
+\small
+\begin{tabular}{lll}
+\toprule
+Paper result & Lean declaration & File \\
+\midrule
+Theorem~\ref{thm:cauchy-det} & \texttt{cauchyDetUpper} & \texttt{CauchyPotentialUpper.lean} \\
+Theorem~\ref{thm:gauss-upper} & \texttt{finiteGaussSmallBallThetaOne\_upper} & \texttt{ThetaOneUpper.lean} \\
+Lemma~\ref{lem:cube-collision} & \texttt{gaussian\_cube\_collision} & \texttt{CubeCollision.lean} \\
+Theorem~\ref{thm:gauss-lower} & \texttt{finiteGaussSmallBallThetaOne\_lower\_of\_cauchyUpper} & \texttt{ThetaOneLower.lean} \\
+Theorem~\ref{thm:smallball} & \texttt{finiteGaussSmallBallThetaOne} & \texttt{Final.lean} \\
+Theorem~\ref{thm:main}(1) & \texttt{erdos524\_upperEnvelope} & \texttt{WalkLIL.lean} \\
+Theorem~\ref{thm:main}(2) & \texttt{erdos524\_theta1\_bounds}, \texttt{erdos524\_theta1\_liminf} & \texttt{Final.lean} \\
+Theorem~\ref{thm:main}(1)--(2) & \texttt{erdos524\_theta1} & \texttt{Final.lean} \\
+Theorem~\ref{thm:main}(3) & \texttt{erdos524\_lowerEnvelope}, \texttt{erdos524} & \texttt{Final.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Erdos1957}
+P.~Erd\H{o}s,
+\emph{Some unsolved problems},
+Michigan Math.\ J.\ \textbf{4} (1957), 291--300.
+(Problem~\#524 on \url{https://www.erdosproblems.com/524}.)
+
+\bibitem{LetwinSawhney2026}
+J.~Letwin and M.~Sawhney,
+\emph{Lower envelopes for random Littlewood polynomials},
+preprint, \texttt{arXiv:2604.19294} (2026).
+
+\bibitem{SalemZygmund1954}
+R.~Salem and A.~Zygmund,
+\emph{Some properties of trigonometric series whose terms have random signs},
+Acta Math.\ \textbf{91} (1954), 245--301.
+
+\end{thebibliography}
+
+\end{document}

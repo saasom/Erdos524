@@ -1,0 +1,76 @@
+# A Constant-Factor Lower Envelope for Random Littlewood Polynomials
+
+**Author:** Sigurd Høystad · **Date:** December 8, 2026  
+**LaTeX source:** [erdos524_theta1.tex](erdos524_theta1.tex) · **Lean 4 formalization:** [Final.lean](../Erdos/Problem524/Final.lean)
+
+## Abstract
+
+For $t \in (0,1)$, let $\varepsilon_1(t), \varepsilon_2(t), \dots \in \{-1,+1\}$ be the Rademacher signs given by the binary digits of $t$, and consider the supremum norm on $[-1,1]$ of the degree-$n$ Littlewood polynomial:
+
+$$M_n(t) = \sup_{x \in [-1,1]} \left| \sum_{k=1}^{n} \varepsilon_k(t)\, x^k \right|.$$
+
+Set $a_* = (3\pi^2/4)^{1/3}$ and $\psi(n) = \sqrt{n}\exp(-a_* (\log\log n)^{1/3})$. We prove unconditionally that there exist deterministic constants $0 < c \le C < \infty$ such that, for Lebesgue-almost every $t \in (0,1)$, simultaneously:
+
+1. $\displaystyle \limsup_{n \to \infty} \frac{M_n(t)}{\sqrt{2n\log\log n}} = 1$,
+2. $\displaystyle c \le \liminf_{n \to \infty} \frac{M_n(t)}{\psi(n)} \le C$,
+3. and hence $\displaystyle \liminf_{n \to \infty} \frac{\log(M_n(t)/\sqrt{n})}{(\log\log n)^{1/3}} = -a_*$.
+
+This resolves [Erdős Problem #524](https://www.erdosproblems.com/524) up to a deterministic multiplicative constant $\Theta(1)$ with zero sub-leading power of $\log\log n$, sharpening Letwin–Sawhney (`arXiv:2604.19294`, 2026). The proof avoids KMT strong approximation, Royen's Gaussian correlation inequality, Šidák's inequality, Anderson's theorem, the Gaussian $(B)$-inequality, prolate spheroidal wave functions, and continuous Brownian motion, and is completely formalized and kernel-checked in Lean 4 using only `propext`, `Classical.choice`, and `Quot.sound`.
+
+---
+
+## 1. The finite-degree $O(L^2)$ small-ball theorem
+
+Let $g_1, \dots, g_n \stackrel{\text{i.i.d.}}{\sim} N(0,1)$ and define the finite-degree Gaussian Laplace profile
+
+$$G_n(s) = \frac{1}{\sqrt{n}} \sum_{k=1}^{n} g_k e^{-ks/n}, \qquad s \ge 0.$$
+
+**Theorem 1.2 (`finiteGaussSmallBallThetaOne`).** *There exist absolute constants $K, C_0 > 0$ and $L_0 \ge 2$ such that for all $L \ge L_0$ and $n \ge C_0 L^6 e^{4L}$,*
+
+$$\exp\!\left(-\frac{2}{3\pi^2} L^3 - K L^2\right) \le \mathbb{P}\!\left(\sup_{s \ge 0} |G_n(s)| \le e^{-L}\right) \le \exp\!\left(-\frac{2}{3\pi^2} L^3 + K L^2\right).$$
+
+**Why the $L^2\log L$ term cancels identically.** On the fixed half-line $s \ge 1$, the discrete Cauchy determinant ceiling is $\exp(\frac{(u+\log u)^3}{6\pi^2} + O(u^2))$ at $u = \log(1/\delta^2)$, whose half-log carries a logarithmic penalty $-\frac{1}{\pi^2} L^2 \log L$. On the full half-line $s \ge 0$, splitting at the **moving cutoff $s = L$** triggers Brownian scaling $r = \sqrt{L}\,e^{-L}$, so the effective parameter $u = \log(16/r^2) = 2L - \log L + \log 16$ satisfies
+
+$$u + \log u = 2L - \log L + \log(2L) + O(1) = 2L + O(1),$$
+
+cancelling the $L^2\log L$ term to zero identically, while the short chart $s \in [0,L]$ needs only $O(L)$ Taylor coefficients at $s = 0$ (costing $O(L^2)$).
+
+---
+
+## 2. Five self-contained proof steps
+
+1. **Uniform discrete Cauchy determinant upper bound (`cauchyDetUpper`, [CauchyPotentialUpper.lean](../Erdos/Problem524/CauchyPotentialUpper.lean)):**
+   Regularize $\log\coth(|x|/2)$ by $h_N(x) = \sum_{j=0}^{N-1} \frac{2}{2j+1} e^{-(2j+1)|x|}$ ($N = \lfloor u \rfloor + 1$) with diagonal $h_N(0) \in [\log u, \log u + 4]$ and mass $A_N = \int h_N \in [\pi^2/2 - 1/u, \pi^2/2]$. Completing a square between the one-sided exponential features $F_{k,t}(s) = \mathbf{1}_{s>t} e^{-k(s-t)}$ and the ramp $R_w(s) = (w-s)\mathbf{1}_{0<s\le w}$ gives, uniformly over all $u \ge 2$, $m \ge 1$, and $t_1, \dots, t_m \ge 0$,
+   $$\det(e^u K(t)) \le \exp\!\left(\frac{(u + \log u)^3}{6\pi^2} + 50 u^2\right), \qquad K(t)_{ij} = \frac{1}{e^{t_i} + e^{t_j}}.$$
+
+2. **Moving quantile-grid upper bound (`finiteGaussSmallBallThetaOne_upper`, [CauchyPotentialWitness.lean](../Erdos/Problem524/CauchyPotentialWitness.lean), [ThetaOneUpper.lean](../Erdos/Problem524/ThetaOneUpper.lean)):**
+   With $a = \pi/\sqrt{2}$, $H = L + \frac{1}{2}\log(2L)$, and $m = \lfloor L^2/a^2 \rfloor$, the quantile log-times $t_j = 2H - 2a\sqrt{j+1}$ satisfy $s_j = e^{t_j} \ge 2L$ directly. The finite-degree covariance error $|\Sigma_n(i,j) - (s_i+s_j)^{-1}| \le \frac{1}{n} + e^{-4L} \le 2e^{-4L}$ for $n \ge e^{4L}$ is absorbed directly by the regularized Gaussian Chernoff inequality $e^{-m/2}\mathbb{P}(\|Y\|_\infty \le \delta)\sqrt{\det K} \le \delta^m$, yielding $K = 4 + \pi/\sqrt{2}$ with no tail extension.
+
+3. **Independent-copy cube-collision lower bound (`gaussian_cube_collision`, [CubeCollision.lean](../Erdos/Problem524/CubeCollision.lean), [ThetaOneLower.lean](../Erdos/Problem524/ThetaOneLower.lean)):**
+   For any $g \sim N(0, I_n)$, any matrix $Z \in \mathbb{R}^{k \times n}$ (possibly singular), and any measurable good event $B$ with $\mathbb{P}(g \in B) \ge 3/4$, covering the ellipsoid $E = \{v : \|(I+ZZ^\top)^{-1/2}v\|_2 \le 2\sqrt{k}\}$ by half-open unit cubes inside $U = \{v : \|(I+ZZ^\top)^{-1/2}v\|_2 \le 3\sqrt{k}\}$ and applying Cauchy–Schwarz to two independent copies $(g, g') \mapsto (g-g')/\sqrt{2}$ proves
+   $$\mathbb{P}\!\left(\|Zg\|_\infty \le \frac{1}{\sqrt{2}},\; \exists x,y \in B,\; g = \frac{x-y}{\sqrt{2}}\right) \ge \frac{1}{4\,(3\sqrt{2\pi e})^k \sqrt{\det(I_k + ZZ^\top)}}.$$
+   Applying one joint collision to the $m = O(L^2)$ long-chart Chebyshev evaluations ($s \ge L$) and $d_0 = O(L)$ short-chart Taylor coefficients ($s \in [0,L]$), separating the blocks by Schur complement + Hadamard, and expanding $\det(I_m + e^u K)$ into $2^m$ principal minors bounded by Step 1 at $u = 2L - \log L + \log 16$ cancels the $L^2\log L$ term identically and yields the matching $\exp(-\frac{2}{3\pi^2}L^3 - KL^2)$ lower bound.
+
+4. **Fourth-order finite-degree Lindeberg transfer & $\Theta(1)$ Borel–Cantelli assembly ([FiniteLindeberg.lean](../Erdos/Problem524/FiniteLindeberg.lean), [ThetaOneTransfer.lean](../Erdos/Problem524/ThetaOneTransfer.lean), [ThetaOneDense.lean](../Erdos/Problem524/ThetaOneDense.lean), [ThetaOneSparse.lean](../Erdos/Problem524/ThetaOneSparse.lean), [ThetaOneAssembly.lean](../Erdos/Problem524/ThetaOneAssembly.lean)):**
+   Direct two-endpoint Gaussian pairing + fourth-order Lindeberg comparison transfers Theorem 1.2 to $M_n(t)$. Shifting $x_n = a_*(\log\log n)^{1/3}$ by a fixed additive constant $\pm B$ turns the $O(L^2)$ remainder into a quadratic gain $\exp(\mp x_n^2)$ around $(\log n)^{-1}$, closing both the dyadic dense-block union bound (eventual lower bound $c\psi(n) \le M_n(t)$) and the stretched independent-block divergence (frequent upper bound $M_n(t) \le C\psi(n)$).
+
+5. **Upper envelope & sharp logarithmic corollary ([WalkLIL.lean](../Erdos/Problem524/WalkLIL.lean), [Final.lean](../Erdos/Problem524/Final.lean)):**
+   Exact Salem–Zygmund upper envelope $\limsup M_n(t)/\sqrt{2n\log\log n} = 1$, and immediate deduction of $\liminf \log(M_n(t)/\sqrt{n})/(\log\log n)^{1/3} = -a_*$ from the $\Theta(1)$ bounds.
+
+---
+
+## 3. Lean 4 verification table
+
+All public endpoints in [Final.lean](../Erdos/Problem524/Final.lean) are audited in [Audit.lean](../Audit.lean) and verified by [check_axioms.py](../scripts/check_axioms.py) to depend on **exact** `[propext, Classical.choice, Quot.sound]`:
+
+| Paper result | Lean declaration | File |
+| --- | --- | --- |
+| Uniform Cauchy determinant ceiling | `cauchyDetUpper` | [CauchyPotentialUpper.lean](../Erdos/Problem524/CauchyPotentialUpper.lean) |
+| Finite-degree Gaussian upper bound | `finiteGaussSmallBallThetaOne_upper` | [ThetaOneUpper.lean](../Erdos/Problem524/ThetaOneUpper.lean) |
+| Independent-copy cube-collision lemma | `gaussian_cube_collision` | [CubeCollision.lean](../Erdos/Problem524/CubeCollision.lean) |
+| Finite-degree Gaussian lower bound | `finiteGaussSmallBallThetaOne_lower_of_cauchyUpper` | [ThetaOneLower.lean](../Erdos/Problem524/ThetaOneLower.lean) |
+| Two-sided $O(L^2)$ Gaussian small-ball law | `finiteGaussSmallBallThetaOne` | [Final.lean](../Erdos/Problem524/Final.lean) |
+| Salem–Zygmund upper envelope | `erdos524_upperEnvelope` | [WalkLIL.lean](../Erdos/Problem524/WalkLIL.lean) |
+| $\Theta(1)$ lower envelope bounds & liminf | `erdos524_theta1_bounds`, `erdos524_theta1_liminf` | [Final.lean](../Erdos/Problem524/Final.lean) |
+| Combined $\Theta(1)$ main theorem | `erdos524_theta1` | [Final.lean](../Erdos/Problem524/Final.lean) |
+| Sharp logarithmic lower envelope & combined theorem | `erdos524_lowerEnvelope_bounds`, `erdos524_lowerEnvelope`, `erdos524` | [Final.lean](../Erdos/Problem524/Final.lean) |
