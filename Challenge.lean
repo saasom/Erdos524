@@ -25,27 +25,36 @@ $$P_n(t; x) = \sum_{k=1}^{n} \varepsilon_k(t)\, x^k, \qquad
 M_n(t) = \sup_{x \in [-1, 1]} |P_n(t; x)|.$$
 
 Erdős (1961, p. 253) asked for the correct almost-everywhere order of magnitude of $M_n(t)$
-for Lebesgue-almost every $t \in (0, 1)$. Salem and Zygmund (1954) established the upper envelope
-$\limsup_{n \to \infty} M_n(t) / \sqrt{2 n \log \log n} = 1$ a.s., while Chung (unpublished,
-cited in Erdős 1961), Halász (1973), and Letwin and Sawhney (`arXiv:2604.19294`, 2026) obtained
-progressively sharper lower envelopes, with Letwin–Sawhney achieving the exponent
-$(\log\log n)^{1/3}$ up to multiplicative factors of $\exp(o((\log\log n)^{1/3}))$ via an
-$O(L^{2/3})$ Gaussian small-ball bound.
+for Lebesgue-almost every $t \in (0, 1)$. Salem and Zygmund (1954, Theorem 6.1.1) established
+the upper envelope $\limsup_{n \to \infty} M_n(t) / \sqrt{2 n \log \log n} = 1$ a.s., while
+Chung (unpublished, cited in Erdős 1961), Halász (1973), and Letwin and Sawhney
+(`arXiv:2604.19294v1`, 2026) obtained progressively sharper lower envelopes. In particular,
+Letwin and Sawhney proved (Theorem 1.1) that
+$\liminf_{n \to \infty} M_n(t) / (\sqrt{n}\, F^{-1}(\log^{-1/2} n)) = 1$ a.s. in the implicit
+Gaussian-quantile normalization
+$F(\delta) = \mathbb{P}(\sup_{t \ge 0}|\int_0^1 e^{-st}\,dB_s| \le \delta)$,
+and (Theorems 1.2 and 2.7) that
+$\log F(\delta) = -\frac{2}{3\pi^2}\log^3(1/\delta)
+  + O(\log^{5/2}(1/\delta)\sqrt{\log\log(1/\delta)})$,
+yielding the sharp logarithmic exponent $-(3\pi^2/4)^{1/3}(\log\log n)^{1/3}$ up to a
+sub-leading multiplicative factor of $\exp(O((\log\log n)^{1/6}\sqrt{\log\log\log n}))$.
 
-This formalization resolves the sharp lower envelope at full $\Theta(1)$ precision — and, via
-Kolmogorov's 0–1 law, to a **single deterministic constant** $K_* \in (0, \infty)$:
+This formalization combines independent Lean 4 reproofs of the Salem–Zygmund upper envelope
+and the Letwin–Sawhney logarithmic lower envelope with a new proof establishing a **positive
+deterministic $\liminf$ constant** $K_* \in (0, \infty)$ directly in the elementary
+normalization $\psi(n) = \sqrt{n}\exp(-(3\pi^2/4)^{1/3}(\log\log n)^{1/3})$:
 
-- `erdos524_upperEnvelope`: $\limsup_{n\to\infty} M_n(t) / \sqrt{2 n \log\log n} = 1$ a.e.
+- `erdos524_upperEnvelope`: independent proof of Salem–Zygmund's upper envelope
+  $\limsup_{n\to\infty} M_n(t) / \sqrt{2 n \log\log n} = 1$ a.e.
 - `erdos524_theta1_bounds`, `erdos524_theta1_liminf`, `erdos524_theta1`: deterministic
-  constants $0 < c \le C < \infty$ bounding
-  $\liminf_{n\to\infty} M_n(t) / \bigl(\sqrt{n}\exp(-(3\pi^2/4)^{1/3}(\log\log n)^{1/3})\bigr)$
-  from both sides a.e.
-- `erdos524_theta1_exact_liminf`, `erdos524_exactConstant`: a single deterministic constant
-  $K_* \in (0, \infty)$ such that
-  $\liminf_{n\to\infty} M_n(t) / (\sqrt{n}\exp(-(3\pi^2/4)^{1/3}(\log\log n)^{1/3})) = K_*$
-  a.e., simultaneously with the upper envelope $= 1$.
-- `erdos524_lowerEnvelope_bounds`, `erdos524_lowerEnvelope`, `erdos524`: the sharp logarithmic
-  lower envelope
+  constants $0 < c \le C < \infty$ bounding $\liminf_{n\to\infty} M_n(t) / \psi(n)$ from
+  both sides a.e.
+- `erdos524_theta1_exact_liminf`, `erdos524_exactConstant`: via Kolmogorov's 0–1 law, a
+  single deterministic constant $K_* \in (0, \infty)$ such that
+  $\liminf_{n\to\infty} M_n(t) / \psi(n) = K_*$ a.e., simultaneously with the upper
+  envelope $= 1$.
+- `erdos524_lowerEnvelope_bounds`, `erdos524_lowerEnvelope`, `erdos524`: independent proof
+  of the sharp logarithmic lower envelope
   $\liminf_{n\to\infty} \log(M_n(t)/\sqrt{n}) / (\log\log n)^{1/3} = -(3\pi^2/4)^{1/3}$ a.e.,
   combined with the upper envelope.
 
