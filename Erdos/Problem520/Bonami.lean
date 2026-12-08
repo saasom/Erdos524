@@ -1,4 +1,12 @@
-import Mathlib
+module
+
+public import Mathlib
+
+/-!
+# Erdos/Problem520/Bonami.lean
+-/
+
+@[expose] public section
 
 open scoped BigOperators
 

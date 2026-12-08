@@ -1,5 +1,13 @@
-import Erdos.Problem524.LongAnalyticChart
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import Erdos.Problem524.LongAnalyticChart
+public import Mathlib.Analysis.Complex.ExponentialBounds
+
+/-!
+# Erdos/Problem524/ThetaOneParameters.lean
+-/
+
+@[expose] public section
 
 open Real Filter
 open scoped Topology

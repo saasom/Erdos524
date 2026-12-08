@@ -1,5 +1,13 @@
-import Erdos.Problem524.ChartCollision
-import Erdos.Problem524.ThetaOneParameters
+module
+
+public import Erdos.Problem524.ChartCollision
+public import Erdos.Problem524.ThetaOneParameters
+
+/-!
+# Erdos/Problem524/ThetaOneLower.lean
+-/
+
+@[expose] public section
 
 open Matrix Real Filter
 

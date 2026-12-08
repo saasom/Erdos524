@@ -1,5 +1,13 @@
-import Erdos.Problem520.HarperCDFProduct
-import Mathlib.Probability.Distributions.Gaussian.Real
+module
+
+public import Erdos.Problem520.HarperCDFProduct
+public import Mathlib.Probability.Distributions.Gaussian.Real
+
+/-!
+# Erdos/Problem520/HarperBlockLaw.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped BigOperators
@@ -26,8 +34,9 @@ instance harperCenteredLinearBlockLaw_isProbabilityMeasure
     (y : ℕ) (S : Finset (HarperPrimeIndex y)) (t u : ℝ) :
     IsProbabilityMeasure (harperCenteredLinearBlockLaw y S t u) := by
   unfold harperCenteredLinearBlockLaw
-  exact Measure.isProbabilityMeasure_map
-    (measurable_of_finite _).aemeasurable
+  exact ⟨by
+    rw [Measure.map_apply_of_aemeasurable (measurable_of_finite _).aemeasurable .univ]
+    simp⟩
 
 /-- The nonnegative-real version of the exact block variance. -/
 noncomputable def harperLinearBlockVarianceNNReal

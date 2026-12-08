@@ -1,5 +1,13 @@
-import Erdos.Problem524.JointObservation
-import Erdos.Problem524.LongAnalyticChart
+module
+
+public import Erdos.Problem524.JointObservation
+public import Erdos.Problem524.LongAnalyticChart
+
+/-!
+# Erdos/Problem524/ChartCollision.lean
+-/
+
+@[expose] public section
 
 open Real Matrix Finset Set MeasureTheory
 

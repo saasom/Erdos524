@@ -1,5 +1,13 @@
-import Erdos.Problem520.HarperTiltedMoments
-import Mathlib.Probability.Moments.Variance
+module
+
+public import Erdos.Problem520.HarperTiltedMoments
+public import Mathlib.Probability.Moments.Variance
+
+/-!
+# Erdos/Problem520/HarperPrimeBlocks.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
@@ -105,7 +113,7 @@ theorem integral_harperLinearBlockSum
         ∂harperTiltedCubeLaw y t) =
       harperLinearBlockMean y S t u := by
   unfold harperLinearBlockSum harperLinearBlockMean
-  rw [integral_finset_sum S fun _ _ ↦ Integrable.of_finite]
+  rw [integral_finsetSum S fun _ _ ↦ Integrable.of_finite]
   apply Finset.sum_congr rfl
   intro p hp
   rw [integral_harperTiltedCube_eval,
@@ -130,7 +138,7 @@ theorem variance_harperLinearPrimeCoordinate
           (Measure.map (fun eta : HarperPrimeCube y ↦ eta p)
             (harperTiltedCubeLaw y t)) := by
       symm
-      simpa only [Function.comp_apply] using
+      simpa only [Function.comp_def] using
         (variance_map
           (X := f)
           (Y := fun eta : HarperPrimeCube y ↦ eta p)
@@ -161,7 +169,7 @@ theorem pairwise_indepFun_harperLinearPrimeCoordinates
   have hcomp := hcoord.comp
     (measurable_of_finite (harperLinearPrimeIncrement p.1 u))
     (measurable_of_finite (harperLinearPrimeIncrement q.1 u))
-  simpa only [Function.comp_apply] using hcomp
+  simpa only [Function.comp_def] using hcomp
 
 /-- Variances add exactly over an arbitrary finite block of tilted prime
 coordinates. -/
@@ -277,7 +285,7 @@ theorem integral_harperLogBlockSum_eq_sum
         ∫ b, harperCoordinateLogIncrement p.1 u b
           ∂harperTiltedCoin p.1 t := by
   unfold harperLogBlockSum
-  rw [integral_finset_sum S fun _ _ ↦ Integrable.of_finite]
+  rw [integral_finsetSum S fun _ _ ↦ Integrable.of_finite]
   apply Finset.sum_congr rfl
   intro p hp
   exact integral_harperTiltedCube_eval y t p
@@ -290,7 +298,7 @@ theorem integral_harperLogMainBlockSum
         ∂harperTiltedCubeLaw y t) =
       harperLogMainBlockMean y S t u := by
   unfold harperLogMainBlockSum harperLogMainBlockMean
-  rw [integral_finset_sum S fun _ _ ↦ Integrable.of_finite]
+  rw [integral_finsetSum S fun _ _ ↦ Integrable.of_finite]
   apply Finset.sum_congr rfl
   intro p hp
   rw [integral_harperTiltedCube_eval,

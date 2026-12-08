@@ -1,1 +1,4 @@
-import Erdos.Problem524
+module
+
+public import Erdos.Problem524
+

@@ -1,6 +1,14 @@
-import Erdos.Problem520.HarperEulerProduct
-import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+module
+
+public import Erdos.Problem520.HarperEulerProduct
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+
+/-!
+# Erdos/Problem520/HarperLogTaylor.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped BigOperators ComplexConjugate

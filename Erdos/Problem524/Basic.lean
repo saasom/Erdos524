@@ -1,5 +1,13 @@
-import Erdos.Shared.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Erdos.Shared.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
+# Erdos/Problem524/Basic.lean
+-/
+
+@[expose] public section
 
 namespace Erdos
 namespace Problem524

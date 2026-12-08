@@ -1,6 +1,14 @@
-import Erdos.Problem520.BonamiModel
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import Erdos.Problem520.BonamiModel
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+public import Mathlib.MeasureTheory.Integral.Prod
+
+/-!
+# Erdos/Problem520/ConditionalFiber.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal
@@ -55,8 +63,8 @@ lemma measurable_updateFinset_piFinset {s t : Finset ℕ} (eta : t → Bool) :
       exact (measurable_pi_apply ⟨i, his⟩).comp
         (measurable_restrict_piFinset s)
   apply Measurable.of_comap_le
-  simpa [piFinset_eq_comap_restrict, MeasurableSpace.comap_comp,
-    Function.comp_def] using hrest.comap_le
+  rw [piFinset_eq_comap_restrict, MeasurableSpace.comap_comp]
+  exact hrest.comap_le
 
 lemma stronglyMeasurable_updateFinset_of_piFinset_union {s t : Finset ℕ}
     {F : Omega → ℝ}

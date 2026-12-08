@@ -1,5 +1,13 @@
-import Erdos.Problem520.HarperBlockLaw
-import Mathlib.Probability.Independence.InfinitePi
+module
+
+public import Erdos.Problem520.HarperBlockLaw
+public import Mathlib.Probability.Independence.InfinitePi
+
+/-!
+# Erdos/Problem520/HarperBlockIndependence.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory Measure ProbabilityTheory
 open scoped BigOperators
@@ -43,11 +51,9 @@ theorem iIndepFun_piCurry_of_iIndepFun
   have hgroupMeas : ∀ i, Measurable (groupedZ i) := by
     intro i
     exact measurable_pi_iff.mpr fun j ↦ hZmeas ⟨i, j⟩
-  have hmarginal : ∀ p, IsProbabilityMeasure (marginal p) := by
-    intro p
-    exact Measure.isProbabilityMeasure_map (hZmeas p).aemeasurable
-  letI (p : (i : ι) × κ i) : IsProbabilityMeasure (marginal p) :=
-    hmarginal p
+  have hmarginal : ∀ p, IsProbabilityMeasure (marginal p) := fun p ↦
+    ⟨by rw [Measure.map_apply_of_aemeasurable (hZmeas p).aemeasurable .univ]; simp⟩
+  have : ∀ p : (i : ι) × κ i, IsProbabilityMeasure (marginal p) := hmarginal
   have hjointLaw : P.map jointZ = infinitePi marginal := by
     exact (iIndepFun_iff_map_fun_eq_infinitePi_map hZmeas).mp hZ
   have hgroupLaw (i : ι) :
@@ -133,7 +139,7 @@ theorem iIndepFun_harperScheduledCenteredBlockSums
   have hXmeas : ∀ p, Measurable (X p) := fun _p ↦ measurable_of_finite _
   have hX : iIndepFun X (harperTiltedCubeLaw y t) := by
     have hcoord := iIndepFun_harperTiltedCube_coordinates y t
-    simpa only [X, Function.comp_apply] using hcoord.comp
+    simpa only [X, Function.comp_def] using hcoord.comp
       (fun p b ↦ harperCenteredLinearPrimeIncrement p.1 t u b)
       (fun _p ↦ measurable_of_finite _)
   have hblocks : Pairwise fun i j : Fin n ↦
@@ -146,10 +152,10 @@ theorem iIndepFun_harperScheduledCenteredBlockSums
     apply hij
     apply Fin.ext
     omega
-  simpa only [X, harperCenteredLinearPrimeBlockSum] using
-    iIndepFun_finset_sum_of_pairwise_disjoint X hXmeas hX
+  exact (iIndepFun_finset_sum_of_pairwise_disjoint X hXmeas hX
       (fun j : Fin n ↦
-        harperScheduledPrimeBlock y (start + (j : ℕ))) hblocks
+        harperScheduledPrimeBlock y (start + (j : ℕ))) hblocks).congr
+    (fun j ↦ ae_of_all _ fun _ ↦ rfl)
 
 /-- Joint-law form of scheduled block independence.  The entire vector of
 centered block sums has the finite product of the individual block laws. -/

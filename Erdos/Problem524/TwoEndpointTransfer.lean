@@ -1,6 +1,14 @@
-import Erdos.Problem524.FiniteLindeberg
-import Erdos.Problem524.SmallBallInterface
-import Erdos.Problem524.UpperEnvelope
+module
+
+public import Erdos.Problem524.FiniteLindeberg
+public import Erdos.Problem524.SmallBallInterface
+public import Erdos.Problem524.UpperEnvelope
+
+/-!
+# Erdos/Problem524/TwoEndpointTransfer.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set Erdos.Problem1144
 

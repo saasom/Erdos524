@@ -1,7 +1,15 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Integral
-import Mathlib.Analysis.Convex.Mul
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
-import Mathlib.Probability.Martingale.OptionalStopping
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+public import Mathlib.Analysis.Convex.Mul
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
+public import Mathlib.Probability.Martingale.OptionalStopping
+
+/-!
+# Erdos/Problem520/Doob.lean
+-/
+
+@[expose] public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal
@@ -42,10 +50,10 @@ theorem weakMaximal_moment_mul_le (hM_nonneg : 0 ≤ M) (hM_meas : Measurable M)
       apply mul_le_mul_right
       refine setLIntegral_mono' measurableSet_Ioi fun t ht ↦ ?_
       have ht0 : 0 < t := ht
-      have hw := hweak ⟨t, ht0.le⟩
+      have hw := hweak (NNReal.mk t ht0.le)
       have hw' : ENNReal.ofReal t * μ {ω | t ≤ M ω} ≤ ν {ω | t ≤ M ω} := by
-        rw [ENNReal.coe_nnreal_eq] at hw
-        norm_cast at hw
+        rw [ENNReal.ofReal_eq_coe_nnreal ht0.le]
+        simpa only [NNReal.coe_mk] using hw
       have hpow : ENNReal.ofReal (t ^ (p - 1)) =
           ENNReal.ofReal t * ENNReal.ofReal (t ^ (p - 2)) := by
         rw [← ENNReal.ofReal_mul ht0.le]
@@ -86,8 +94,9 @@ theorem memLp_finiteRunningMax {p : ℝ≥0∞} {n : ℕ}
 private theorem convexOn_univ_abs_pow (r : ℕ) :
     ConvexOn ℝ univ (fun x : ℝ ↦ |x| ^ r) := by
   have habs : ConvexOn ℝ univ (fun x : ℝ ↦ |x|) := by
-    simpa only [Real.norm_eq_abs] using (convexOn_univ_norm :
-      ConvexOn ℝ univ (fun x : ℝ ↦ ‖x‖))
+    refine ⟨convex_univ, fun x _ y _ a b ha hb _ ↦ ?_⟩
+    simpa only [smul_eq_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb] using
+      abs_add_le (a * x) (b * y)
   have himage : (fun x : ℝ ↦ |x|) '' univ = Ici 0 := by
     ext y
     constructor
@@ -117,12 +126,12 @@ theorem Martingale.abs_pow_submartingale [SigmaFiniteFiltration μ 𝒜]
     exact (_root_.continuous_abs.pow r).lowerSemicontinuous
   refine ⟨?_, ?_, hint⟩
   · intro k
-    simpa only [Real.norm_eq_abs, Pi.pow_apply] using (hX.stronglyAdapted k).norm.pow r
+    simpa only [Real.norm_eq_abs, Pi.pow_def] using (hX.stronglyAdapted k).norm.pow r
   · intro i j hij
     have hJensen := hφ_cvx.map_condExp_le_univ (𝒜.le i) hφ_cont
-      (hX.integrable j) (by simpa only [φ, Function.comp_apply] using hint j)
+      (hX.integrable j) (by simpa only [φ, Function.comp_def] using hint j)
     filter_upwards [hX.condExp_ae_eq hij, hJensen] with ω hcond hJ
-    simpa only [φ, Function.comp_apply, hcond] using hJ
+    simpa only [φ, Function.comp_def, hcond] using hJ
 
 /-- The pre-Hölder form of finite Doob `Lᵖ`, obtained from Mathlib's weak maximal
 inequality and `weakMaximal_moment_mul_le`.
@@ -148,7 +157,7 @@ theorem Submartingale.finiteRunningMax_moment_mul_le [IsFiniteMeasure μ]
   have hs : MeasurableSet s := measurableSet_le measurable_const hM_meas
   rw [withDensity_apply _ hs]
   rw [← ofReal_integral_eq_lintegral_ofReal (hsub.integrable n).integrableOn]
-  · simpa only [finiteRunningMax] using maximal_ineq hsub hnonneg n
+  · simpa only [s, finiteRunningMax] using maximal_ineq hsub hnonneg n
   · exact ae_restrict_of_ae (Eventually.of_forall fun ω ↦ hnonneg n ω)
 
 /-- `Submartingale.finiteRunningMax_moment_mul_le` with the density expanded as a product. -/
@@ -191,7 +200,7 @@ theorem Submartingale.integral_sq_finiteRunningMax_le [IsFiniteMeasure μ]
   have hprod_nonneg : 0 ≤ᵐ[μ] fun ω ↦ f n ω * finiteRunningMax f n ω :=
     Eventually.of_forall fun ω ↦ mul_nonneg (hnonneg n ω) (hM_nonneg ω)
   have hprod_int : Integrable (fun ω ↦ f n ω * finiteRunningMax f n ω) μ := by
-    simpa only [Pi.mul_apply] using hfn.integrable_mul hM
+    simpa only [Pi.mul_def] using hfn.integrable_mul hM
   have hlin_prod :
       ∫⁻ ω, ENNReal.ofReal (f n ω) *
           ENNReal.ofReal (finiteRunningMax f n ω) ∂μ =
@@ -240,7 +249,7 @@ theorem Submartingale.integral_sq_finiteRunningMax_le_of_terminal [IsFiniteMeasu
   apply Submartingale.integral_sq_finiteRunningMax_le hsub hnonneg n _ hfn
   apply memLp_finiteRunningMax
   intro k hk
-  have hce : MemLp (μ[f n | 𝒜 k]) 2 μ := hfn.condExp
+  have hce : MemLp (μ[f n | 𝒜 k]) 2 μ := hfn.condExp (by norm_num)
   refine hce.mono' (hsub.integrable k).aestronglyMeasurable ?_
   filter_upwards [hsub.ae_le_condExp hk] with ω hle
   simpa only [Real.norm_of_nonneg (hnonneg k ω)] using hle

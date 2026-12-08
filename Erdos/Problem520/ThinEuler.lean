@@ -1,6 +1,14 @@
-import Erdos.Problem520.FreshExpansion
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+module
+
+public import Erdos.Problem520.FreshExpansion
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+
+/-!
+# Erdos/Problem520/ThinEuler.lean
+-/
+
+@[expose] public section
 
 open Finset
 open scoped BigOperators
@@ -45,7 +53,7 @@ theorem eulerProduct_le_exp_freshReciprocalSum
   calc
     (∏ p ∈ freshPrimes a b, (1 + t / (p : ℝ)))
         ≤ ∏ p ∈ freshPrimes a b, Real.exp (t / (p : ℝ)) := by
-          apply Finset.prod_le_prod
+          apply Finset.prod_le_prod₀
           · intro p hp
             have hp0 : (0 : ℝ) < p := by
               exact_mod_cast (mem_freshPrimes.mp hp).1.pos

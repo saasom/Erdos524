@@ -1,5 +1,13 @@
-import Erdos.Problem1144.HarperBlock
-import Erdos.Problem1144.Multiplicativity
+module
+
+public import Erdos.Problem1144.HarperBlock
+public import Erdos.Problem1144.Multiplicativity
+
+/-!
+# Erdos/Problem1144/HarperDecomposition.lean
+-/
+
+@[expose] public section
 
 open scoped BigOperators
 

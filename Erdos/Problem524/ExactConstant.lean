@@ -1,5 +1,13 @@
-import Mathlib.Probability.Independence.ZeroOne
-import Erdos.Problem524.ThetaOneAssembly
+module
+
+public import Mathlib.Probability.Independence.ZeroOne
+public import Erdos.Problem524.ThetaOneAssembly
+
+/-!
+# Erdos/Problem524/ExactConstant.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Set Erdos.Problem1144
 open scoped ENNReal
@@ -142,9 +150,9 @@ private lemma measurable_tailPolyMax (m n : ℕ) :
         simp [tailCoefficients, hmk, hlt, heq, coefficients, eps_eq_boolSign]
       · simp [tailCoefficients, hmk]
   rw [hcomp]
-  letI : MeasurableSpace Omega := ⨆ i ≥ m, coordSigma i
+  let _ : MeasurableSpace Omega := ⨆ i ≥ m, coordSigma i
   have hproj : Measurable proj := by
-    refine measurable_pi_lambda proj fun i => ?_
+    refine Measurable.of_eval fun i => ?_
     have hle : coordSigma (m + i.val) ≤ ⨆ j ≥ m, coordSigma j :=
       le_iSup₂_of_le (m + i.val) (Nat.le_add_right m i.val) le_rfl
     exact (comap_measurable (fun w : Omega => w (m + i.val))).mono hle le_rfl
@@ -288,7 +296,7 @@ theorem thetaOne_exact_liminf_mu (h : FiniteGaussSmallBallThetaOne) :
       rw [mem_liminfLeEvent_iff_liminf_le hw.1 hw.2 C]
       exact liminf_le_of_frequently_le hw.2 (isBoundedUnder_of_eventually_ge hw.1)
     have hcompl : mu (liminfLeEvent C)ᶜ = 0 := by
-      simpa [ae_iff] using hsub
+      simpa [ae_iff, Set.compl_def] using hsub
     have hm : MeasurableSet (liminfLeEvent C) :=
       (limsup_le_iSup.trans (iSup_le coordSigma_le)) _ (measurableSet_liminfLeEvent_tail C)
     have hadd := measure_add_measure_compl (μ := mu) hm
@@ -346,7 +354,7 @@ theorem thetaOne_exact_liminf_mu (h : FiniteGaussSmallBallThetaOne) :
         have htop : (1 : ℝ≥0∞) ≠ ⊤ := by simp
         exact ENNReal.add_left_inj htop |>.mp (by simpa using hadd)
       have hae : ∀ᵐ w ∂mu, w ∈ liminfLeEvent q := by
-        simpa [ae_iff] using hcompl
+        simpa [ae_iff, Set.compl_def] using hcompl
       exact hae.mono fun _ hw _ => hw
     · exact ae_of_all _ fun _ h' => (hq h').elim
   refine ⟨K, hKpos, ?_⟩

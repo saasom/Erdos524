@@ -1,7 +1,15 @@
-import Erdos.Problem1144.Targets
-import Mathlib.MeasureTheory.Constructions.Cylinders
-import Mathlib.MeasureTheory.Measure.SeparableMeasure
-import Mathlib.Probability.ConditionalProbability
+module
+
+public import Erdos.Problem1144.Targets
+public import Mathlib.MeasureTheory.Constructions.Cylinders
+public import Mathlib.MeasureTheory.Measure.SeparableMeasure
+public import Mathlib.Probability.ConditionalProbability
+
+/-!
+# Erdos/Problem1144/HarperCandidateEnvelope.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Set Filter
 open scoped ENNReal symmDiff BigOperators

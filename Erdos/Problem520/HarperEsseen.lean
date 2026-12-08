@@ -1,6 +1,14 @@
-import Erdos.Problem520.HarperBlockGaussian
-import Mathlib.Probability.CDF
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Erdos.Problem520.HarperBlockGaussian
+public import Mathlib.Probability.CDF
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+
+/-!
+# Erdos/Problem520/HarperEsseen.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped Interval
@@ -164,7 +172,7 @@ theorem abs_sub_le_of_smooth_le
         have hi :
             (∫ a, bad.indicator (fun _ : ℝ ↦ (1 : ℝ)) a ∂κ) =
               κ.real bad := by
-          simpa only using (integral_indicator_one (μ := κ) hbad)
+          simpa only [Pi.one_def] using (integral_indicator_one (μ := κ) hbad)
         rw [integral_sub (integrable_const _) (hind.const_mul (2 * B)),
           integral_const, probReal_univ, one_smul,
           integral_const_mul, hi]
@@ -246,7 +254,7 @@ theorem abs_sub_le_of_smooth_le
         have hi :
             (∫ a, bad.indicator (fun _ : ℝ ↦ (1 : ℝ)) a ∂κ) =
               κ.real bad := by
-          simpa only using (integral_indicator_one (μ := κ) hbad)
+          simpa only [Pi.one_def] using (integral_indicator_one (μ := κ) hbad)
         rw [integral_add (integrable_const _) (hind.const_mul (2 * B)),
           integral_const, probReal_univ, one_smul,
           integral_const_mul, hi]
@@ -362,7 +370,6 @@ theorem continuous_harperTiltedLinearPrimeCharacteristic
     funext v
     rw [harperTiltedLinearPrimeCharacteristic,
       integral_fintype Integrable.of_finite]
-    rfl
   rw [hrepr]
   unfold harperCharacteristicExponent
   fun_prop
@@ -378,7 +385,7 @@ theorem continuous_harperTiltedLinearPrimeBlockCharacteristic
     funext v
     exact harperTiltedLinearPrimeBlockCharacteristic_eq_prod y S t u v
   rw [hrepr]
-  exact continuous_finset_prod S fun p _ ↦
+  exact continuous_finsetProd S fun p _ ↦
     continuous_harperTiltedLinearPrimeCharacteristic p.1 t u
 
 theorem continuous_harperBlockGaussianCharacteristic
@@ -419,7 +426,7 @@ theorem harperEsseenIntegrand_le_of_cubic_quartic
   · subst t
     simp [harperEsseenIntegrand]
   · have habs : 0 < |t| := abs_pos.mpr ht0
-    rw [harperEsseenIntegrand, if_neg ht0]
+    rw [harperEsseenIntegrand, ite_eq_right ht0]
     apply (div_le_iff₀ habs).2
     calc
       ‖φ t - ψ t‖ ≤ A * |t| ^ 3 + B * |t| ^ 4 := hφψ

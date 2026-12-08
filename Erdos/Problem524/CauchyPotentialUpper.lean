@@ -1,6 +1,14 @@
-import Mathlib.Analysis.Real.Pi.Bounds
-import Erdos.Problem524.ThetaOneInterface
-import Erdos.Problem524.LogTanhIntegral
+module
+
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Erdos.Problem524.ThetaOneInterface
+public import Erdos.Problem524.LogTanhIntegral
+
+/-!
+# Erdos/Problem524/CauchyPotentialUpper.lean
+-/
+
+@[expose] public section
 
 namespace Erdos.Problem524
 
@@ -57,9 +65,10 @@ private lemma ramp_feature {k w t : ℝ} (hk : 1 ≤ k) (ht : 0 ≤ t) :
     have hF (s : ℝ) : HasDerivAt F (f s) s := by
       convert (((((hasDerivAt_id s).sub_const w).div_const k).add_const (1 / k ^ 2)).mul
         ((((hasDerivAt_id s).const_sub t).const_mul k).exp)) using 1
-      dsimp [f]
-      field_simp
-      ring
+      · ext x; simp [F]
+      · dsimp [f]
+        field_simp
+        ring
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hF x)
       (hc.intervalIntegrable _ _)]
     dsimp [F]
@@ -99,17 +108,17 @@ private theorem exponential_energy {m : ℕ} (t : Fin m → ℝ) (ht : ∀ i, 0 
   have hcross : (fun s => ramp w s * X s) = fun s => ∑ i, ramp w s * F (t i) s := by
     funext s; simp [X, mul_sum]
   have hXX : Integrable (fun s => X s ^ 2) := heq ▸
-    integrable_finset_sum _ fun i _ => integrable_finset_sum _ fun j _ => (hp i j).1
+    integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => (hp i j).1
   have hRX : Integrable (fun s => ramp w s * X s) := hcross ▸
-    integrable_finset_sum _ fun i _ => (hr i).1
+    integrable_finsetSum _ fun i _ => (hr i).1
   have h := integral_mono ((hRX.const_mul (2 * b))) (hXX.add ((ramp_square hw).1.const_mul (b ^ 2)))
     (fun s => (by dsimp; nlinarith only [sq_nonneg (X s - b * ramp w s)]))
   change (∫ s, 2 * b * (ramp w s * X s)) ≤ ∫ s, X s ^ 2 + b ^ 2 * ramp w s ^ 2 at h
   rw [integral_const_mul, integral_add hXX ((ramp_square hw).1.const_mul _),
     integral_const_mul, (ramp_square hw).2, heq, hcross,
-    integral_finset_sum _ (fun i _ => (hr i).1),
-    integral_finset_sum _ (fun i _ => integrable_finset_sum _ fun j _ => (hp i j).1)] at h
-  simp_rw [integral_finset_sum _ (fun j _ => (hp _ j).1), fun i j => (hp i j).2] at h
+    integral_finsetSum _ (fun i _ => (hr i).1),
+    integral_finsetSum _ (fun i _ => integrable_finsetSum _ fun j _ => (hp i j).1)] at h
+  simp_rw [integral_finsetSum _ (fun j _ => (hp _ j).1), fun i j => (hp i j).2] at h
   exact le_trans (mul_le_mul_of_nonneg_left (sum_le_sum fun i _ => (hr i).2) (by positivity)) h
 
 
@@ -221,7 +230,7 @@ private lemma mass_integral (N : ℕ) : ∫ x, potential N x = mass N := by
     rw [← h]
     ring
   unfold potential mass
-  rw [integral_finset_sum _ (fun j _ => (one j).1.const_mul _)]
+  rw [integral_finsetSum _ (fun j _ => (one j).1.const_mul _)]
   apply sum_congr rfl
   intro j _
   rw [integral_const_mul, (one j).2]
@@ -328,7 +337,7 @@ private theorem det_le_ramp {m : ℕ} (t : Fin m → ℝ) (ht : ∀ i, 0 ≤ t i
   let D := (exp u • cauchyMatrix t).det
   by_cases hpos : 0 < D
   · let x (i : ℕ) := if hi : i < m then t ⟨i, hi⟩ else 0
-    have hx (i : Fin m) : x i = t i := dif_pos i.isLt
+    have hx (i : Fin m) : x i = t i := dite_eq_left i.isLt
     have hinj : Function.Injective t := by
       intro i j h
       by_contra hij

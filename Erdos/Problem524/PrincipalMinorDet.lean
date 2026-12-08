@@ -1,5 +1,13 @@
-import Erdos.Problem524.ThetaOneInterface
-import Mathlib.LinearAlgebra.Matrix.Block
+module
+
+public import Erdos.Problem524.ThetaOneInterface
+public import Mathlib.LinearAlgebra.Matrix.Block
+
+/-!
+# Erdos/Problem524/PrincipalMinorDet.lean
+-/
+
+@[expose] public section
 
 namespace Erdos.Problem524
 
@@ -20,16 +28,18 @@ theorem det_one_add_eq_sum_principal {ι R : Type*} [Fintype ι] [DecidableEq ι
   rw [twoBlockTriangular_det P (· ∈ s)]
   · have hA : P.toSquareBlockProp (· ∈ s) = M.submatrix Subtype.val Subtype.val := by
       ext i j
-      simp [toSquareBlockProp, toBlock, P, i.property]
+      simp only [toSquareBlockProp, toBlock, submatrix_apply]
+      simp [P, Finset.piecewise, i.property]
     have hD : P.toSquareBlockProp (· ∉ s) = 1 := by
       ext i j
-      simp [toSquareBlockProp, toBlock, P, i.property, Matrix.one_apply, Subtype.ext_iff]
+      simp only [toSquareBlockProp, toBlock, submatrix_apply]
+      simp [P, Finset.piecewise, i.property, Matrix.one_apply, Subtype.ext_iff]
     rw [hA, hD, det_one, mul_one]
     exact congrArg (fun F : Fintype s => @Matrix.det s _ F R _
       (M.submatrix Subtype.val Subtype.val)) (Subsingleton.elim _ _)
   · intro i hi j hj
     have hij : i ≠ j := fun h => hi (h ▸ hj)
-    simp [P, hi, hij]
+    simp [P, Finset.piecewise, hi, hij]
 
 /-- Uniform determinant bound for the regularized covariance at arbitrary
 nonnegative mesh nodes. Reindexing the minor allows direct use of the shared

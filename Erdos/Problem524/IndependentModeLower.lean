@@ -1,4 +1,12 @@
-import Erdos.Problem524.FiniteSmallBall
+module
+
+public import Erdos.Problem524.FiniteSmallBall
+
+/-!
+# Erdos/Problem524/IndependentModeLower.lean
+-/
+
+@[expose] public section
 
 namespace Erdos.Problem524
 
@@ -97,10 +105,10 @@ theorem gaussian_tail_half (v : ι → ℝ) (hv : ∀ i, 0 ≤ v i) {b : ℝ} (h
     simpa using h.symm
   have hm := mul_meas_ge_le_integral_of_nonneg (μ := μ) (f := Q)
     (ae_of_all _ fun x => sum_nonneg fun i _ => mul_nonneg (hv i) (sq_nonneg _))
-    (integrable_finset_sum _ fun i _ => hμ i) b
+    (integrable_finsetSum _ fun i _ => hμ i) b
   have hE : ∫ x, Q x ∂μ = ∑ i, v i := by
     dsimp only [Q]
-    rw [integral_finset_sum _ fun i _ => hμ i]
+    rw [integral_finsetSum _ fun i _ => hμ i]
     apply sum_congr rfl
     intro i _
     rw [integral_const_mul, integral_comp_eval (μ := fun _ : ι => gaussianReal 0 1) (i := i)
@@ -147,7 +155,8 @@ theorem gaussian_energy_lower {I J : Type*} [Fintype I] [Fintype J]
   apply le_trans _ hm
   rw [div_eq_mul_inv]
   apply mul_le_mul_of_nonneg_left _ (prod_nonneg fun _ _ => ENNReal.toReal_nonneg)
-  simpa [T, one_div] using (gaussian_tail_half (fun j => v (.inr j)) (fun j => hv _) hb htrace)
+  simpa [Measure.real, T, one_div] using
+    (gaussian_tail_half (fun j => v (.inr j)) (fun j => hv _) hb htrace)
 
 /-- A PSD Gaussian ball bounded below after splitting its spectral index into
 the low and high blocks. -/

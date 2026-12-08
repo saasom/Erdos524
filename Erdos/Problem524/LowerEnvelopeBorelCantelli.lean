@@ -1,6 +1,14 @@
-import Erdos.Problem524.TwoEndpointTransfer
-import Erdos.Problem520.HarperBlockIndependence
-import Mathlib.Probability.BorelCantelli
+module
+
+public import Erdos.Problem524.TwoEndpointTransfer
+public import Erdos.Problem520.HarperBlockIndependence
+public import Mathlib.Probability.BorelCantelli
+
+/-!
+# Erdos/Problem524/LowerEnvelopeBorelCantelli.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Set Erdos.Problem1144
 open scoped ENNReal

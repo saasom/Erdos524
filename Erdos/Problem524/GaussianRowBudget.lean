@@ -1,4 +1,12 @@
-import Erdos.Problem524.CubeCollision
+module
+
+public import Erdos.Problem524.CubeCollision
+
+/-!
+# Erdos/Problem524/GaussianRowBudget.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix Real Set Finset
 open scoped ENNReal
@@ -18,7 +26,8 @@ theorem gaussian_row_abs_integral {n : ℕ} (a : Fin n → ℝ) :
     have h := (measurePreserving_eval_multivariateGaussian
       (i := (0 : Fin 1)) (posSemidef_self_mul_conjTranspose A)).comp
       (Problem1144.candidate_measurePreserving_pi_gaussian_linear A)
-    simpa [A, mul_apply, sq, v, Function.comp_def, dotProduct] using h
+    simp only [mul_apply, conjTranspose_apply, star_trivial] at h
+    simpa [A, sq, v, Function.comp_def, dotProduct] using h
   let ν := gaussianReal 0 v.toNNReal
   have hi : MemLp (fun x : ℝ => |x|) 2 ν := IsGaussian.memLp_two_id.norm
   refine ⟨hp.integrable_comp_of_integrable (hi.integrable (by norm_num)), ?_⟩

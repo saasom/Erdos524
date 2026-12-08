@@ -1,9 +1,17 @@
-import Erdos.Problem1144.Basic
-import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Data.Nat.Squarefree
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Probability.ProductMeasure
+module
+
+public import Erdos.Problem1144.Basic
+public import Mathlib.Analysis.Normed.Ring.Basic
+public import Mathlib.Data.Nat.Squarefree
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.ProductMeasure
+
+/-!
+# Erdos/Problem1144/Model.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory
 open ProbabilityTheory

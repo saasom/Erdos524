@@ -1,6 +1,14 @@
-import Mathlib.NumberTheory.ZetaValues
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Mathlib.NumberTheory.ZetaValues
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+
+/-!
+# Erdos/Problem524/LogTanhIntegral.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Set Finset Real
 
@@ -183,9 +191,9 @@ theorem sum_logTanhKernel_midpoint_le {d : ℝ} (hd : 0 < d) (m : ℕ) (v : ℕ 
     have hF (x : ℝ) : HasDerivAt (fun x => T * (x - oddRate k * (x - c) ^ 2 / 2)) (f x) x := by
       convert (((hasDerivAt_id x).sub (((((hasDerivAt_id x).sub_const c).pow 2).const_mul
         (oddRate k)).div_const 2)).const_mul T) using 1
-      simp [f]
-      ring_nf
-      simp
+      · simp
+      · dsimp [f]
+        ring
     have hI : ∫ x in b j..b (j + 1), f x = d * T := by
       rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hF x)
         ((show Continuous f by dsimp [f]; fun_prop).intervalIntegrable _ _)]
@@ -205,7 +213,7 @@ theorem sum_logTanhKernel_midpoint_le {d : ℝ} (hd : 0 < d) (m : ℕ) (v : ℕ 
       (show Continuous (term k) by unfold term; fun_prop).integrableOn_Icc.mono_set
         Ioc_subset_Icc_self
     have hpartial (N : ℕ) : ∫ x, ∑ k ∈ range N, term k x ∂μ ≤ ∫ x, logTanhKernel x ∂μ := by
-      apply integral_mono_ae (integrable_finset_sum _ fun k _ => hInt k) hi.integrableOn
+      apply integral_mono_ae (integrable_finsetSum _ fun k _ => hInt k) hi.integrableOn
       filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioc] with x hx
       have H := term_hasSum (hpos.trans hx.1)
       rw [← H.tsum_eq]
@@ -216,7 +224,7 @@ theorem sum_logTanhKernel_midpoint_le {d : ℝ} (hd : 0 < d) (m : ℕ) (v : ℕ 
     intro N
     apply le_trans (sum_le_sum fun k (_ : k ∈ range N) => hterm k j)
     have H := hpartial N
-    rw [integral_finset_sum _ fun k _ => hInt k] at H
+    rw [integral_finsetSum _ fun k _ => hInt k] at H
     simpa only [intervalIntegral.integral_of_le hab] using H
   have hfirst : d / 2 * log (2 / d) ≤ ∫ x in 0..b 0, logTanhKernel x := by
     have hb : b 0 = d / 2 := by simp [b]; ring

@@ -1,9 +1,17 @@
-import Erdos.Problem520.ConditionalFiber
-import Erdos.Problem520.FreshDoob
-import Erdos.Problem520.MinkowskiIntegral
-import Erdos.Problem520.RealSmooth
-import Erdos.Problem520.ThinMomentAssembly
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+module
+
+public import Erdos.Problem520.ConditionalFiber
+public import Erdos.Problem520.FreshDoob
+public import Erdos.Problem520.MinkowskiIntegral
+public import Erdos.Problem520.RealSmooth
+public import Erdos.Problem520.ThinMomentAssembly
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+/-!
+# Erdos/Problem520/Equation16.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal

@@ -1,5 +1,13 @@
-import Erdos.Problem524.LowerEnvelopeScale
-import Erdos.Problem524.TwoEndpointTransfer
+module
+
+public import Erdos.Problem524.LowerEnvelopeScale
+public import Erdos.Problem524.TwoEndpointTransfer
+
+/-!
+# Erdos/Problem524/LowerEnvelopeComparison.lean
+-/
+
+@[expose] public section
 
 open Filter MeasureTheory Erdos.Problem1144
 

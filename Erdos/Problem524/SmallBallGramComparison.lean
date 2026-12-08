@@ -1,6 +1,14 @@
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Algebra.Order.Chebyshev
+module
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Algebra.Order.Chebyshev
+
+/-!
+# Erdos/Problem524/SmallBallGramComparison.lean
+-/
+
+@[expose] public section
 
 namespace Erdos.Problem524
 open Matrix Finset
@@ -30,7 +38,7 @@ theorem det_gram_le_of_psd_sub (B C : Matrix ι ι ℝ) (hC : IsUnit C.det)
   have hD : D.PosSemidef := h.mul_mul_conjTranspose_same _
   have hd : 1 ≤ (1 + D).det := by
     rw [← one_smul ℝ (1 : Matrix ι ι ℝ), det_shift_eq_prod hD.1]
-    exact one_le_prod fun i _ => by linarith [hD.eigenvalues_nonneg i]
+    exact one_le_prod₀ fun i _ => by linarith [hD.eigenvalues_nonneg i]
   have he : C * (1 + D) * Cᴴ = B := by
     have hh : (C⁻¹)ᴴ * Cᴴ = 1 := by
       rw [← conjTranspose_mul, mul_nonsing_inv _ hC, conjTranspose_one]

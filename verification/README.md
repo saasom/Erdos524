@@ -1,23 +1,24 @@
 # Verification record
 
-The standalone release package was built and audited on 8 December 2026
-(including the Kolmogorov 0–1 exact deterministic constant upgrade in
-`ExactConstant.lean`).
+The standalone release package was updated for Lean 4.35.0 module mode and
+Palomar Comparator verification on 8 December 2026 (including the Kolmogorov
+0–1 exact deterministic constant upgrade in `ExactConstant.lean`).
 
 ## Standalone build
 
-`lake build` completed successfully: **8,430 jobs**. The initial clean-project
-build started with no `.lake/build` directory and rebuilt all packaged local
-sources from scratch while reusing the cached pinned external dependencies.
+`lake build` completed successfully: **9,168 jobs**. All 115 proof modules in
+the `Solution.lean` closure compile with zero errors and zero `sorry`
+(`Challenge.lean` carries deliberate `by sorry` placeholders for Comparator,
+matched by unconditional proofs in `Solution.lean`).
 
-- Lean: `leanprover/lean4:v4.30.0-rc2`.
-- Mathlib commit: `5450b53e5ddc75d46418fabb605edbf36bd0beb6`.
-- Local source package: **118 Lean files, 27,076 lines** (`Audit.lean`,
-  `Erdos.lean`, `Erdos/Problem524.lean`, and the 115-module minimal closure of
-  `Erdos.Problem524.Final`: 52 in `Problem524`, 28 in `Problem1144`, 34 in
-  `Problem520`, 1 in `Shared`). Zero prime number theorem, sieve, or third-party
-  Lean ports are included.
-- All 118 entries in [source-snapshot.sha256](source-snapshot.sha256) passed
+- Lean: `leanprover/lean4:v4.35.0`.
+- Mathlib commit: `56a005855ea17e0b0958f73ec801ae140b0a1679`.
+- Local source package: **120 Lean module files, 28,312 lines** (`Challenge.lean`,
+  `Solution.lean`, `Audit.lean`, `Erdos.lean`, `Erdos/Problem524.lean`, and the
+  115-module minimal closure of `Erdos.Problem524.Final`: 52 in `Problem524`,
+  28 in `Problem1144`, 34 in `Problem520`, 1 in `Shared`). Zero prime number
+  theorem, sieve, or third-party Lean ports are included.
+- All 120 entries in [source-snapshot.sha256](source-snapshot.sha256) passed
   SHA-256 verification against the source package that was built.
 
 ## Actual endpoint audit
@@ -35,15 +36,6 @@ depend on exactly:
 [propext, Classical.choice, Quot.sound]
 ```
 
-The report also checks the full elaborated types of
-`Erdos.Problem524.erdos524_exactConstant`, `Erdos.Problem524.erdos524_theta1`,
-and `Erdos.Problem524.erdos524`, with zero unproved hypotheses.
-
-The local audit includes a Lake warning about local changes in the shared local
-Mathlib checkout; no tracked Lean source was modified. The release pins the
-upstream commit in `lake-manifest.json`, and GitHub Actions fetches a fresh
-upstream checkout.
-
 ## Reproduce
 
 From the repository root, with Git, Elan, and Python 3 installed:
@@ -57,10 +49,9 @@ python3 scripts/check_axioms.py axiom-audit.txt
 ```
 
 On macOS, use `shasum -a 256 -c verification/source-snapshot.sha256` for the
-first command. The [GitHub Actions workflow](../.github/workflows/verify.yml)
-repeats the source-hash check, build, and endpoint audit, and uploads the new
-audit report as a build artifact.
+first command.
 
 Key source hashes:
-- `Erdos/Problem524/Final.lean`: `9330ad2db64377485793f117403f352f96bc670a6cd4d19cf40163ce30be701c`
-- `Erdos/Problem524/ExactConstant.lean`: `38edc0f9288b35296de5d11f1bf765f998f5dceba3a3177283baef1773ebbfe4`
+- `Challenge.lean`: `f65c8799db01448d0b3e42b3f85d2b8fb349ad043eb44ee7a75d2cdad3a55923`
+- `Erdos/Problem524/Final.lean`: `556756764d3c51bfe3e7f079e52f1b4c467839f90ad51ba0fbdaf4fe7ed0a2b4`
+- `Erdos/Problem524/ExactConstant.lean`: `c726c261e8a29a39d86ca3ea41c24e0b32a5e16b3e04421e952a522c8f952e56`

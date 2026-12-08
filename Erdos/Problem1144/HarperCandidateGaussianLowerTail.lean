@@ -1,5 +1,13 @@
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.MeasureTheory.Measure.Real
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.MeasureTheory.Measure.Real
+
+/-!
+# Erdos/Problem1144/HarperCandidateGaussianLowerTail.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 

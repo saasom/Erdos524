@@ -1,6 +1,14 @@
-import Erdos.Problem520.FreshExpansion
-import Mathlib.Probability.BorelCantelli
-import Mathlib.Probability.Martingale.Basic
+module
+
+public import Erdos.Problem520.FreshExpansion
+public import Mathlib.Probability.BorelCantelli
+public import Mathlib.Probability.Martingale.Basic
+
+/-!
+# Erdos/Problem520/SmoothMartingale.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal MeasureTheory
@@ -85,7 +93,7 @@ theorem integrable_Ψ (z p : ℕ) :
     Integrable (fun omega : Omega => Ψ omega z p) μ := by
   classical
   simp_rw [Ψ_eq_sum_squarefreeSmoothSets]
-  exact integrable_finset_sum _ fun S _ => integrable_freshCharacter S
+  exact integrable_finsetSum _ fun S _ => integrable_freshCharacter S
 
 /-- A deterministic finite bound on every smooth sum. -/
 theorem norm_Ψ_le_card (omega : Omega) (z p : ℕ) :
@@ -114,7 +122,10 @@ theorem condExp_ε_succ_eq_zero (p : ℕ) :
       (0 : Omega → ℝ) := by
   have h := iIndepFun_ε.condExp_natural_ae_eq_of_lt
     stronglyMeasurable_εProcess p.lt_succ_self
-  simpa [εFiltration, εProcess, integral_ε] using h
+  have hproc : εProcess (p + 1) = fun omega : Omega => ε omega (p + 1) := rfl
+  rw [hproc] at h
+  filter_upwards [h] with omega homega
+  simpa [εFiltration, integral_ε] using homega
 
 /-- The one-step martingale identity. -/
 theorem condExp_Ψ_succ (z p : ℕ) :

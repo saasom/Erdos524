@@ -1,8 +1,16 @@
-import Erdos.Problem1144.HarperCandidateGaussianIteration
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Calculus.Deriv.Support
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+
+public import Erdos.Problem1144.HarperCandidateGaussianIteration
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.Calculus.Deriv.Support
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import Mathlib.Analysis.Normed.Group.Bounded
+
+/-!
+# Erdos/Problem1144/HarperCandidateGaussianSmoothing.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal
@@ -69,7 +77,8 @@ theorem candidate_bump_derivative_power_bound (b : ContDiffBump (0 : ℝ)) :
     have hc : Continuous (iteratedDeriv (k : ℕ) b) :=
       (b.contDiff : ContDiff ℝ (k : ℕ) b).continuous_iteratedDeriv' _
     simpa only [Real.norm_eq_abs] using
-      (candidate_compactSupport_iteratedDeriv b.hasCompactSupport (k : ℕ)).exists_bound_of_continuous hc
+      (candidate_compactSupport_iteratedDeriv b.hasCompactSupport
+        (k : ℕ)).exists_bound_of_continuous hc
   choose C hC using hex
   let B : ℝ := 1 + ∑ k : Fin 4, max 0 (C k)
   have hB : 1 ≤ B := by
@@ -99,7 +108,7 @@ theorem candidateAbsoluteMaxSmooth_mem_Icc {ι : Type*}
     (b : ContDiffBump (0 : ℝ)) (J : Finset ι) (x : ι → ℝ) :
     candidateAbsoluteMaxSmooth b J x ∈ Icc 0 1 := by
   have h0 : 0 ≤ ∏ i ∈ J, b (x i) := Finset.prod_nonneg fun _ _ => b.nonneg
-  have h1 : (∏ i ∈ J, b (x i)) ≤ 1 := Finset.prod_le_one
+  have h1 : (∏ i ∈ J, b (x i)) ≤ 1 := Finset.prod_le_one₀
     (fun _ _ => b.nonneg) (fun _ _ => b.le_one)
   constructor <;> dsimp [candidateAbsoluteMaxSmooth] <;> linarith
 
@@ -233,12 +242,14 @@ private theorem candidate_selected_linear_max_comparison_of_bump
     Finset.measurable_sum _ fun p _ => measurable_const.mul (measurable_pi_apply p)
   have hER : MeasurableSet ER := by
     convert J.measurableSet_biUnion (fun i _ => measurableSet_lt
-      (measurable_const : Measurable (fun _ : Fin n → ℝ => b.rIn)) (hlin i).abs) using 1
+      (measurable_const : Measurable (fun _ : Fin n → ℝ => b.rIn))
+      (continuous_abs.measurable.comp (hlin i))) using 1
     ext v
     simp [ER]
   have hEG : MeasurableSet EG := by
     convert J.measurableSet_biUnion (fun i _ => measurableSet_le
-      (measurable_const : Measurable (fun _ : Fin n → ℝ => b.rOut)) (hlin i).abs) using 1
+      (measurable_const : Measurable (fun _ : Fin n → ℝ => b.rOut))
+      (continuous_abs.measurable.comp (hlin i))) using 1
     ext v
     simp [EG]
   have hF : Measurable F := measurable_const.sub

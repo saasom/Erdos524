@@ -1,10 +1,12 @@
-import Erdos.Problem524.UpperEnvelope
-import Erdos.Problem524.FiniteLindeberg
-import Erdos.Problem520.HarperBlockIndependence
-import Erdos.Problem520.HarperGaussianWalk
-import Erdos.Problem1144.HarperCandidateGaussianLowerTail
-import Mathlib.Probability.BorelCantelli
-import Mathlib.Analysis.PSeries
+module
+
+public import Erdos.Problem524.UpperEnvelope
+public import Erdos.Problem524.FiniteLindeberg
+public import Erdos.Problem520.HarperBlockIndependence
+public import Erdos.Problem520.HarperGaussianWalk
+public import Erdos.Problem1144.HarperCandidateGaussianLowerTail
+public import Mathlib.Probability.BorelCantelli
+public import Mathlib.Analysis.PSeries
 
 /-!
 # Sharp scalar LIL for the fair-coin coefficients
@@ -15,6 +17,8 @@ bound, compare a single block with a normal variable using the fourth-order
 box comparison. The Gaussian tail dominates a harmonic series while the
 comparison errors are summable. Independence gives infinitely many crossings.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Set Erdos.Problem1144
 open scoped ENNReal Topology
@@ -326,7 +330,8 @@ private lemma block_crossings (R : ℕ) (hR : 1 < R) {a : ℝ} (ha : 0 < a) (ha1
     have hh : Summable (fun k : ℕ => D * (1/((k:ℝ)+1))) := by
       apply (hs.add he).of_norm_bounded_eventually_nat
       filter_upwards [hbound] with k hk
-      simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ D * (1/((k:ℝ)+1)))] using hk
+      simpa only [Measure.real, Real.norm_eq_abs,
+        abs_of_nonneg (by positivity : 0 ≤ D * (1/((k:ℝ)+1)))] using hk
     have hh' := hh.mul_left D⁻¹
     simp only [← mul_assoc, inv_mul_cancel₀ hD.ne', one_mul] at hh'
     have : Summable (fun k : ℕ => 1/(k:ℝ)) := (summable_nat_add_iff 1).mp (by simpa using hh')

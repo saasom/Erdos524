@@ -1,13 +1,21 @@
-import Mathlib.Analysis.Real.Pi.Bounds
-import Erdos.Problem524.ThetaOneInterface
-import Erdos.Problem524.LogTanhIntegral
-import Erdos.Problem524.SmallBallSqrtSum
+module
+
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Erdos.Problem524.ThetaOneInterface
+public import Erdos.Problem524.LogTanhIntegral
+public import Erdos.Problem524.SmallBallSqrtSum
+
+/-!
+# Erdos/Problem524/CauchyPotentialWitness.lean
+-/
+
+@[expose] public section
 
 namespace Erdos.Problem524.Quantile
 
 open Finset Real
 
-private noncomputable def rootIndex (i : ℕ) := sqrt ((i : ℝ) + 1)
+noncomputable def rootIndex (i : ℕ) := sqrt ((i : ℝ) + 1)
 
 private lemma rootIndex_pos (i : ℕ) : 0 < rootIndex i := by unfold rootIndex; positivity
 
@@ -164,7 +172,8 @@ theorem pivot_product {L : ℝ} (hL : max 2 scale ≤ L) (H : ℝ) :
   let w := fun i : ℕ => -H + log (2 * L) / 2 + a * rootIndex i / 2 - 1 - a * L / 2 * (rootIndex i)⁻¹
   have hw : exp (∑ i ∈ range m, w i) ≤ ∏ i : Fin m, |laplaceMode t i (t i)| := by
     rw [exp_sum, ← Fin.prod_univ_eq_prod_range]
-    exact prod_le_prod (fun _ _ => (exp_pos _).le) (fun i _ => quantile_pivot ha scale_sq hLpos H i)
+    exact prod_le_prod₀ (fun _ _ => (exp_pos _).le)
+      (fun i _ => quantile_pivot ha scale_sq hLpos H i)
   apply le_trans _ hw
   apply exp_le_exp.mpr
   simp only [w, sum_sub_distrib, sum_add_distrib, sum_const, card_range, nsmul_eq_mul,
@@ -243,7 +252,10 @@ theorem cauchyPotentialWitness :
   have hfloor := Nat.lt_floor_add_one ((L / scale) ^ 2)
   change (L / scale) ^ 2 < (m : ℝ) + 1 at hfloor
   have hf := mul_le_mul_of_nonneg_right hfloor.le hy
-  have hf' : u ^ 2 * y / (4 * scale ^ 2) ≤ m * y + y := by convert hf using 1 <;> dsimp [L] <;> ring
+  have hf' : u ^ 2 * y / (4 * scale ^ 2) ≤ m * y + y := by
+    convert hf using 1
+    · dsimp [L]; ring
+    · ring
   have hsplit : (u + log u) ^ 3 / (6 * π ^ 2) =
       u ^ 3 / (12 * scale ^ 2) + u ^ 2 * y / (4 * scale ^ 2)
       + (3 * u * y ^ 2 + y ^ 3) / (12 * scale ^ 2) := by

@@ -8,10 +8,10 @@ Mathlib cache downloads.
 The compiler is pinned in `lean-toolchain`:
 
 ```text
-leanprover/lean4:v4.30.0-rc2
+leanprover/lean4:v4.35.0
 ```
 
-Mathlib is pinned to commit `5450b53e5ddc75d46418fabb605edbf36bd0beb6`.
+Mathlib is pinned to commit `56a005855ea17e0b0958f73ec801ae140b0a1679`.
 All transitive package revisions are recorded in `lake-manifest.json`.
 No unrecorded Mathlib source patch is required.
 

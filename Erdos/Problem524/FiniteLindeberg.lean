@@ -1,10 +1,14 @@
-import Mathlib.Analysis.SumIntegralComparisons
-import Erdos.Problem524.Basic
-import Erdos.Problem1144.HarperCandidateGaussianSmoothing
-import Erdos.Problem1144.RademacherConcentration
+module
+
+public import Mathlib.Analysis.SumIntegralComparisons
+public import Erdos.Problem524.Basic
+public import Erdos.Problem1144.HarperCandidateGaussianSmoothing
+public import Erdos.Problem1144.RademacherConcentration
 
 /-! Fourth-order version of the finite-coordinate replacement of Problem1144.
 The test is the complement of the product of scalar box cutoffs. -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set Erdos.Problem1144
 open scoped BigOperators ENNReal
@@ -180,7 +184,7 @@ theorem coordinateReplacement {n : ℕ}
   let M' := Function.update M i (gaussianReal 0 1)
   let R : Measure (Fin n → ℝ) := Measure.pi fun j : Fin n => M (i.succAbove j)
   let e := candidatePiSplit i
-  haveI : ∀ j, IsProbabilityMeasure (M' j) := by
+  have : ∀ j, IsProbabilityMeasure (M' j) := by
     intro j
     by_cases hj : j = i
     · subst j
@@ -248,7 +252,7 @@ theorem finiteReplacement {n : ℕ}
   | succ n =>
       let M : ℕ → Fin (n + 1) → Measure ℝ := fun k i =>
         if (i : ℕ) < k then gaussianReal 0 1 else candidateRademacherLaw
-      haveI hM (k : ℕ) : ∀ i, IsProbabilityMeasure (M k i) := by
+      have hM (k : ℕ) : ∀ i, IsProbabilityMeasure (M k i) := by
         intro i
         dsimp [M]
         split <;> infer_instance
@@ -274,13 +278,13 @@ theorem finiteReplacement {n : ℕ}
             simp [M, hj, show ((j : ℕ) < k + 1) ↔ (j : ℕ) < k by omega]
         have h := coordinateReplacement (M k) i hki F hF hD
           (hC4 i) (hC i)
-        simpa only [E, hupdate, c, dif_pos hk, i] using h
+        simpa only [E, hupdate, c, dite_eq_left hk, i] using h
       have hsum : (∑ k ∈ Finset.range (n + 1), c k) = ∑ i, C i := by
         rw [← Fin.sum_univ_eq_sum_range]
         apply Finset.sum_congr rfl
         intro i _
         dsimp only [c]
-        rw [dif_pos i.isLt]
+        rw [dite_eq_left i.isLt]
       rw [← hzero, ← hlast]
       change |E 0 - E (n + 1)| ≤ _
       · rw [← Finset.sum_range_sub' E (n + 1)]
@@ -431,7 +435,7 @@ theorem signBlockLaw {n : ℕ} (q : Fin n → ℕ) (hq : Function.Injective q) :
     MeasurePreserving (fun w i => eps w (q i)) mu
       (Measure.pi fun _ : Fin n => candidateRademacherLaw) := by
   have hm (i : Fin n) := measurable_eps (q i)
-  refine ⟨measurable_pi_lambda _ hm, ?_⟩
+  refine ⟨Measurable.of_eval hm, ?_⟩
   rw [(iIndepFun_iff_map_fun_eq_pi_map fun i => (hm i).aemeasurable).mp
     (iIndepFun_eps.precomp hq)]
   congr 1
@@ -466,9 +470,9 @@ theorem linearBoxComparison {η : ℝ} (hη : 0 < η) :
   have hm (i : ι) : Measurable (fun v : Fin n → ℝ => ∑ p, a p i * v p) :=
     Finset.measurable_sum _ fun p _ => measurable_const.mul (measurable_pi_apply p)
   have hbox (r : ℝ) : MeasurableSet (linearBox J a r) := by
-    simp only [linearBox, setOf_forall]
+    simp only [linearBox, ofPred_forall]
     exact MeasurableSet.biInter J.countable_toSet fun i _ =>
-      measurableSet_le (hm i).abs measurable_const
+      measurableSet_le (continuous_abs.measurable.comp (hm i)) measurable_const
   have hf : Measurable f := measurable_const.sub (Finset.measurable_prod _ fun i _ =>
     (b.contDiff : ContDiff ℝ 4 b).continuous.measurable.comp (hm i))
   have bounds (P : Measure (Fin n → ℝ)) [IsProbabilityMeasure P] :
@@ -500,7 +504,7 @@ theorem linearBoxComparison {η : ℝ} (hη : 0 < η) :
       · rw [indicator_of_mem h]
         exact sub_le_self _ (candidateAbsoluteMaxSmooth_mem_Icc b J _).1
       · rw [indicator_of_notMem h]
-        simp only [linearBox, mem_setOf_eq, not_forall, not_le] at h
+        simp only [linearBox, mem_ofPred_eq, not_forall, not_le] at h
         obtain ⟨i, hi, hgt⟩ := h
         rw [show f v = 1 from candidateAbsoluteMaxSmooth_eq_one b J _ ⟨i, hi, hgt.le⟩]
         simp

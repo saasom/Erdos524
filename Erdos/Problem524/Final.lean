@@ -1,9 +1,17 @@
-import Erdos.Problem524.WalkLIL
-import Erdos.Problem524.CauchyPotentialUpper
-import Erdos.Problem524.ThetaOneUpper
-import Erdos.Problem524.ThetaOneLower
-import Erdos.Problem524.ThetaOneAssembly
-import Erdos.Problem524.ExactConstant
+module
+
+public import Erdos.Problem524.WalkLIL
+public import Erdos.Problem524.CauchyPotentialUpper
+public import Erdos.Problem524.ThetaOneUpper
+public import Erdos.Problem524.ThetaOneLower
+public import Erdos.Problem524.ThetaOneAssembly
+public import Erdos.Problem524.ExactConstant
+
+/-!
+# Erdos/Problem524/Final.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Erdos.Problem1144
 

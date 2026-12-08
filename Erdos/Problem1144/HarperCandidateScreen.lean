@@ -1,5 +1,13 @@
-import Erdos.Problem1144.HarperCandidateReflection
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+module
+
+public import Erdos.Problem1144.HarperCandidateReflection
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+
+/-!
+# Erdos/Problem1144/HarperCandidateScreen.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators
@@ -101,7 +109,7 @@ theorem measurableSet_mem_candidateRetainedIndices
         {ω | -b ≤ A ω i}) ∪
       {ω | ρ * Fintype.card ι ≤ (candidateGoodIndices A b ω).card}ᶜ := by
     ext ω
-    simp only [candidateRetainedIndices, Set.mem_setOf_eq, Set.mem_union,
+    simp only [candidateRetainedIndices, Set.mem_ofPred_eq, Set.mem_union,
       Set.mem_inter_iff, Set.mem_compl_iff]
     split_ifs <;> simp_all
   rw [heq]
@@ -114,10 +122,14 @@ theorem integrable_candidateOldBadCount
     Integrable (candidateOldBadCount A b) ν := by
   classical
   unfold candidateOldBadCount
-  apply integrable_finset_sum
+  apply integrable_finsetSum
   intro i _
-  simpa only [Set.indicator, Set.mem_setOf_eq] using
-    (integrable_const (1 : ℝ)).indicator (measurableSet_lt (hA i) measurable_const)
+  have heq : (fun ω => if A ω i < -b then (1 : ℝ) else 0) =
+      {ω | A ω i < -b}.indicator (fun _ => (1 : ℝ)) := by
+    funext ω
+    simp [Set.indicator_apply]
+  rw [heq]
+  exact (integrable_const (1 : ℝ)).indicator (measurableSet_lt (hA i) measurable_const)
 
 /-- Expected old-negative count is the sum of the individual tail probabilities. -/
 theorem integral_candidateOldBadCount
@@ -126,14 +138,18 @@ theorem integral_candidateOldBadCount
       ∑ i, ν.real {ω | A ω i < -b} := by
   classical
   unfold candidateOldBadCount
-  rw [integral_finset_sum]
+  rw [integral_finsetSum]
   · apply Finset.sum_congr rfl
     intro i _
-    simpa only [Set.indicator, Set.mem_setOf_eq] using
+    simpa only [Set.indicator_apply, Set.mem_ofPred_eq, Pi.one_apply] using
       integral_indicator_one (μ := ν) (measurableSet_lt (hA i) measurable_const)
   · intro i _
-    simpa only [Set.indicator, Set.mem_setOf_eq] using
-      (integrable_const (1 : ℝ)).indicator (measurableSet_lt (hA i) measurable_const)
+    have heq : (fun ω => if A ω i < -b then (1 : ℝ) else 0) =
+        {ω | A ω i < -b}.indicator (fun _ => (1 : ℝ)) := by
+      funext ω
+      simp [Set.indicator_apply]
+    rw [heq]
+    exact (integrable_const (1 : ℝ)).indicator (measurableSet_lt (hA i) measurable_const)
 
 /-- Markov's inequality for failure of the retained good-set density. -/
 theorem candidate_measureReal_sparse_good_le
@@ -191,7 +207,6 @@ theorem candidate_measureReal_envelope_le_of_absolute_crossing
   have hpositive := candidate_measureReal_selected_positive_ge_half_absolute hτ Z
     (fun ω i => i ∈ candidateRetainedIndices A b ρ ω) (M + b)
     (fun ω i => by
-      dsimp only
       rw [candidateRetainedIndices_invariant A b ρ τ hA]) hZ
   have hcover : P ⊆ Eᶜ ∪ F := by
     rintro ω ⟨i, hi, hz⟩
@@ -201,7 +216,7 @@ theorem candidate_measureReal_envelope_le_of_absolute_crossing
       by_contra hd
       have hd' : ρ * Fintype.card ι ≤ (candidateGoodIndices A b ω).card := le_of_not_gt hd
       have hgood : -b ≤ A ω i := by
-        simpa only [candidateRetainedIndices, if_pos hd', mem_candidateGoodIndices] using hi
+        simpa only [candidateRetainedIndices, ite_eq_left hd', mem_candidateGoodIndices] using hi
       have hfull := hcap ω he i
       linarith
     · exact Or.inl he

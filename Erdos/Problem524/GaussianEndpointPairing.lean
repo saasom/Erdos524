@@ -1,5 +1,13 @@
-import Erdos.Problem1144.HarperCandidateGaussianLinear
-import Erdos.Problem524.GaussianProfileTail
+module
+
+public import Erdos.Problem1144.HarperCandidateGaussianLinear
+public import Erdos.Problem524.GaussianProfileTail
+
+/-!
+# Erdos/Problem524/GaussianEndpointPairing.lean
+-/
+
+@[expose] public section
 
 open scoped NNReal
 open MeasureTheory ProbabilityTheory Set WithLp Matrix Erdos.Problem1144
@@ -14,6 +22,7 @@ private noncomputable def rotationRow {m : ℕ} :
 private theorem rotationRow_gram (m : ℕ) :
     (rotationRow (m := m)) * (rotationRow (m := m))ᴴ = 1 := by
   ext i j
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, star_trivial]
   have hs : Real.sqrt 2 ≠ 0 := by positivity
   have hs₂ := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
   cases i with
@@ -22,10 +31,10 @@ private theorem rotationRow_gram (m : ℕ) :
     | inl j | inr j =>
       by_cases h : i = j
       · subst j
-        simp [Matrix.mul_apply, Fintype.sum_prod_type,
-          Fin.sum_univ_two, rotationRow, ite_mul, mul_ite]; field_simp; nlinarith
-      · simp [Matrix.mul_apply, Fintype.sum_prod_type,
-          Fin.sum_univ_two, rotationRow, ite_mul, mul_ite, h, Ne.symm h]
+        simp [Fintype.sum_prod_type, Fin.sum_univ_two, rotationRow, ite_mul, mul_ite]
+        field_simp; nlinarith
+      · simp [Fintype.sum_prod_type, Fin.sum_univ_two, rotationRow, ite_mul, mul_ite, h,
+          Ne.symm h]
 
 /-- Simultaneously rotate all adjacent pairs. The two resulting coefficient
 vectors have the product of the two standard Gaussian product laws. -/
@@ -105,7 +114,7 @@ theorem gaussianPairs_smallBall (m : ℕ) (r : ℝ) :
   let A : Set (Fin m → ℝ) := {g | ∀ t ≥ 0, |finiteGaussPoly m g t| ≤ r}
   have hm : MeasurableSet A := by
     apply IsClosed.measurableSet
-    simp only [A, setOf_forall]
+    simp only [A, ofPred_forall]
     apply isClosed_iInter
     intro t
     apply isClosed_iInter
@@ -113,8 +122,22 @@ theorem gaussianPairs_smallBall (m : ℕ) (r : ℝ) :
     unfold finiteGaussPoly
     exact isClosed_le (by fun_prop) continuous_const
   have hp := (measurePreserving_gaussianPairs m).measure_preimage (hm.prod hm).nullMeasurableSet
-  simpa only [Measure.real, finiteGaussSmallBall, Measure.prod_prod, ENNReal.toReal_mul,
-    pow_two] using congrArg ENNReal.toReal hp
+  rw [Measure.prod_prod] at hp
+  have hpre : ((fun g : Fin (m * 2) → ℝ =>
+      ((fun j : Fin m => (g (finProdFinEquiv (j, (0 : Fin 2))) +
+        g (finProdFinEquiv (j, (1 : Fin 2)))) / Real.sqrt 2),
+       (fun j : Fin m => (g (finProdFinEquiv (j, (1 : Fin 2))) -
+        g (finProdFinEquiv (j, (0 : Fin 2)))) / Real.sqrt 2))) ⁻¹' (A ×ˢ A)) =
+      {g | (∀ t ≥ 0, |finiteGaussPoly m (fun j =>
+        (g (finProdFinEquiv (j, (0 : Fin 2))) + g (finProdFinEquiv (j, (1 : Fin 2)))) /
+          Real.sqrt 2) t| ≤ r) ∧
+      (∀ t ≥ 0, |finiteGaussPoly m (fun j =>
+        (g (finProdFinEquiv (j, (1 : Fin 2))) - g (finProdFinEquiv (j, (0 : Fin 2)))) /
+          Real.sqrt 2) t| ≤ r)} := by
+    ext g; simp [A]
+  rw [hpre] at hp
+  simpa only [A, Measure.real, finiteGaussSmallBall, ENNReal.toReal_mul, pow_two] using
+    congrArg ENNReal.toReal hp
 
 /-- Uniform, even-degree coupling bound before dividing both sums by √(2m).
 The odd coefficient carries sign σ, and the even coefficient always has sign +. -/

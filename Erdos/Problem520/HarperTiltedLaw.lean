@@ -1,4 +1,12 @@
-import Erdos.Problem520.HarperEulerProduct
+module
+
+public import Erdos.Problem520.HarperEulerProduct
+
+/-!
+# Erdos/Problem520/HarperTiltedLaw.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
@@ -80,18 +88,14 @@ noncomputable def harperTiltedCoin (p : ℕ) (t : ℝ) : Measure Bool :=
 instance harperTiltedCoin_isProbabilityMeasure (p : ℕ) (t : ℝ) :
     IsProbabilityMeasure (harperTiltedCoin p t) where
   measure_univ := by
-    simp [harperTiltedCoin]
-    rw [ENNReal.smul_def, ENNReal.smul_def, smul_eq_mul, smul_eq_mul,
-      mul_one, mul_one]
-    rw [← ENNReal.coe_add, harperTiltedCoinWeightNNReal_false_add_true]
-    simp
+    simp [harperTiltedCoin, ← ENNReal.coe_add,
+      harperTiltedCoinWeightNNReal_false_add_true]
 
 @[simp] theorem harperTiltedCoin_apply_singleton
     (p : ℕ) (t : ℝ) (b : Bool) :
     harperTiltedCoin p t {b} =
       (harperTiltedCoinWeightNNReal p t b : ℝ≥0∞) := by
-  cases b <;> simp [harperTiltedCoin] <;>
-    rw [ENNReal.smul_def, smul_eq_mul, mul_one]
+  cases b <;> simp [harperTiltedCoin]
 
 @[simp] theorem harperTiltedCoin_real_singleton
     (p : ℕ) (t : ℝ) (b : Bool) :
@@ -332,7 +336,7 @@ theorem integral_prod_harperTiltedCubeLaw
   have hbase := iIndepFun_harperTiltedCube_coordinates y t
   have hX : iIndepFun X (harperTiltedCubeLaw y t) := by
     have hcomp := hbase.comp g (fun _ ↦ measurable_of_finite _)
-    simpa only [X, Function.comp_apply] using hcomp
+    simpa only [X, Function.comp_def] using hcomp
   have hprod := hX.integral_fun_prod_eq_prod_integral
     (fun p ↦ (measurable_of_finite (X p)).aestronglyMeasurable)
   calc

@@ -1,5 +1,13 @@
-import Erdos.Problem520.HarperTiltedBounds
-import Mathlib.Analysis.Complex.Exponential
+module
+
+public import Erdos.Problem520.HarperTiltedBounds
+public import Mathlib.Analysis.Complex.Exponential
+
+/-!
+# Erdos/Problem520/HarperCharacteristic.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped BigOperators ComplexConjugate

@@ -1,5 +1,13 @@
-import Erdos.Problem1144.HarperDecomposition
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import Erdos.Problem1144.HarperDecomposition
+public import Mathlib.Algebra.BigOperators.Field
+
+/-!
+# Erdos/Problem1144/HarperProcess.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators

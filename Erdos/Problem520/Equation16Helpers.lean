@@ -1,4 +1,12 @@
-import Erdos.Problem520.Equation16
+module
+
+public import Erdos.Problem520.Equation16
+
+/-!
+# Erdos/Problem520/Equation16Helpers.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory Set
 open scoped BigOperators
@@ -294,7 +302,7 @@ theorem integrableOn_realFrozenSmoothPathMaxMoment_div_sq_via_bonami
       (|ΨReal old (z / (freshProduct S : ℝ)) a| ^ 2 / z ^ 2)
   have hmajorant : IntegrableOn majorant (Ioi (0 : ℝ)) := by
     apply Integrable.const_mul
-    apply integrable_finset_sum P
+    apply integrable_finsetSum P
     intro S hS
     apply Integrable.const_mul
     exact integrableOn_realFreshCoefficient_sq_div_sq_of_mem old hS
@@ -314,7 +322,8 @@ theorem integrableOn_realFrozenSmoothPathMaxMoment_div_sq_via_bonami
     realFrozenSmoothPathMaxMoment (a := a) (b := b) old z r / z ^ 2
         ≤ (4 * ∑ S ∈ P, weight S *
             |ΨReal old (z / (freshProduct S : ℝ)) a| ^ 2) / z ^ 2 := by
-          exact div_le_div_of_nonneg_right (by simpa [P, weight] using hbon) hz2
+          exact div_le_div_of_nonneg_right
+            (by simpa [P, weight, realFreshCoefficient] using hbon) hz2
     _ = majorant z := by
       simp only [majorant, div_eq_mul_inv]
       calc

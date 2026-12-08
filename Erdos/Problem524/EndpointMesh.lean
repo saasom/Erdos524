@@ -1,5 +1,13 @@
-import Erdos.Problem524.TwoEndpointTransfer
-import Erdos.Problem524.GaussianProfileTail
+module
+
+public import Erdos.Problem524.TwoEndpointTransfer
+public import Erdos.Problem524.GaussianProfileTail
+
+/-!
+# Erdos/Problem524/EndpointMesh.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set Erdos.Problem1144
 

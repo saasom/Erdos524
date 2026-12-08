@@ -1,7 +1,15 @@
-import Erdos.Problem520.Model
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Data.Finset.Sups
-import Mathlib.NumberTheory.SmoothNumbers
+module
+
+public import Erdos.Problem520.Model
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Data.Finset.Sups
+public import Mathlib.NumberTheory.SmoothNumbers
+
+/-!
+# Erdos/Problem520/FreshExpansion.lean
+-/
+
+@[expose] public section
 
 open Finset
 open scoped BigOperators
@@ -159,7 +167,7 @@ theorem sum_freshOldPairs_eq_sum_squarefreeSmoothSets
       constructor
       · rw [primesBelow_succ_eq_union_freshPrimes hab]
         rw [Finset.union_comm]
-        exact Finset.union_subset_union hx.1 hx.2.1
+        exact Finset.union_subset_union hx.2.1 hx.1
       · have hprime : ∀ p ∈ x.1, p.Prime := fun p hp =>
           (mem_freshPrimes.mp (hx.1 hp)).1
         have hpos := freshProduct_pos_of_primes hprime
@@ -337,7 +345,7 @@ theorem Ψ_prime_recurrence (omega : Omega) (z : ℕ) {p : ℕ}
   rw [Ψ_eq_freshWalshExpansion omega z (Nat.pred_le p)]
   unfold freshWalshExpansion freshCoefficient
   simp only [Nat.pred_eq_sub_one]
-  rw [freshPrimes_pred_self hp, if_pos hprime]
+  rw [freshPrimes_pred_self hp, ite_eq_left hprime]
   rw [show ({p} : Finset ℕ) = insert p ∅ by simp,
     Finset.sum_powerset_insert (s := ∅) (by simp)]
   simp
@@ -349,16 +357,16 @@ theorem Ψ_nonprime_recurrence (omega : Omega) (z : ℕ) {p : ℕ}
   rw [Ψ_eq_freshWalshExpansion omega z (Nat.pred_le p)]
   unfold freshWalshExpansion freshCoefficient
   simp only [Nat.pred_eq_sub_one]
-  rw [freshPrimes_pred_self hp, if_neg hprime]
+  rw [freshPrimes_pred_self hp, ite_eq_right hprime]
   simp
 
 theorem Ψ_recurrence (omega : Omega) (z : ℕ) {p : ℕ} (hp : 0 < p) :
     Ψ omega z p = Ψ omega z (p - 1) +
       if p.Prime then ε omega p * Ψ omega (z / p) (p - 1) else 0 := by
   by_cases hprime : p.Prime
-  · simp only [if_pos hprime]
+  · simp only [ite_eq_left hprime]
     exact Ψ_prime_recurrence omega z hp hprime
-  · simp only [if_neg hprime, add_zero]
+  · simp only [ite_eq_right hprime, add_zero]
     exact Ψ_nonprime_recurrence omega z hp hprime
 
 end Problem520

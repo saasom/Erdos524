@@ -1,8 +1,16 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Nat.Squarefree
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Probability.ProductMeasure
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Nat.Squarefree
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.ProductMeasure
+
+/-!
+# Erdos/Problem520/Model.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal

@@ -1,7 +1,15 @@
-import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Erdos.Problem1144.HarperProcess
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Erdos.Problem1144.HarperProcess
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+/-!
+# Erdos/Problem1144/HarperCandidateGaussianReplacement.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped BigOperators

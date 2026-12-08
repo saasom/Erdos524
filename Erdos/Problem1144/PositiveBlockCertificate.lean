@@ -1,6 +1,14 @@
-import Erdos.Problem1144.Targets
-import Erdos.Problem1144.PositiveProbabilityLimsup
-import Mathlib.Probability.Martingale.BorelCantelli
+module
+
+public import Erdos.Problem1144.Targets
+public import Erdos.Problem1144.PositiveProbabilityLimsup
+public import Mathlib.Probability.Martingale.BorelCantelli
+
+/-!
+# Erdos/Problem1144/PositiveBlockCertificate.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter
 open scoped BigOperators ENNReal Topology

@@ -1,5 +1,13 @@
-import Erdos.Problem524.ReflectionMaximal
-import Erdos.Problem524.TwoEndpointTransfer
+module
+
+public import Erdos.Problem524.ReflectionMaximal
+public import Erdos.Problem524.TwoEndpointTransfer
+
+/-!
+# Erdos/Problem524/MaximalIncrements.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter ProbabilityTheory Set Erdos.Problem1144
 open scoped Function
@@ -44,7 +52,7 @@ theorem weighted_walk_maximal_tail (a : ℕ → ℝ) (n : ℕ) {u : ℝ} (hu : 0
   have eqn : {w | u ≤ |epsLinearForm s a w|} =
       {w | u ≤ epsLinearForm s a w} ∪ {w | u ≤ ∑ i ∈ s, -(a i)*eps w i} := by
     ext w
-    simp only [neg_mul, Finset.sum_neg_distrib, mem_setOf_eq, mem_union, epsLinearForm]
+    simp only [neg_mul, Finset.sum_neg_distrib, mem_ofPred_eq, mem_union, epsLinearForm]
     exact le_abs
   have h := weighted_walk_maximal a n u
   change _ ≤ 2*mu.real {w | u ≤ |epsLinearForm s a w|} at h
@@ -63,7 +71,7 @@ theorem poly_increment_window_tail (m n : ℕ) {u : ℝ} (hu : 0 ≤ u) :
   let shift := fun (w : Omega) (i : ℕ) => w (m+i)
   have hm (i : ℕ) : Measurable (fun w : Omega => shift w i) := measurable_pi_apply _
   have law : MeasurePreserving shift mu mu := by
-    refine ⟨measurable_pi_lambda _ hm, ?_⟩
+    refine ⟨Measurable.of_eval hm, ?_⟩
     have hi := iIndepFun_coordinates.precomp (g := fun i => m+i) (fun _ _ => Nat.add_left_cancel)
     rw [(iIndepFun_iff_map_fun_eq_infinitePi_map hm).1 hi]
     change Measure.infinitePi (fun i => mu.map (fun w => w (m+i))) = _
@@ -72,7 +80,7 @@ theorem poly_increment_window_tail (m n : ℕ) {u : ℝ} (hu : 0 ≤ u) :
   let H := fun a : ℕ → ℝ => {w | ∃ k ≤ n, u ≤ |epsLinearForm (Finset.range k) a w|}
   let a := fun j : ℕ => (-1:ℝ)^(j+1)
   have hmeas (b : ℕ → ℝ) : MeasurableSet (H b) := by
-    simp only [H, setOf_exists]
+    simp only [H, ofPred_exists]
     exact .iUnion fun k => (MeasurableSet.const _).inter
       (measurableSet_le measurable_const (measurable_epsLinearForm ..).abs)
   let U := H (fun _ => 1) ∪ H a

@@ -1,6 +1,14 @@
-import Erdos.Problem1144.RademacherConcentration
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Analysis.Real.OfDigits
+module
+
+public import Erdos.Problem1144.RademacherConcentration
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Analysis.Real.OfDigits
+
+/-!
+# Erdos/Problem524/BinaryDigits.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set Erdos.Problem1144
 open scoped ENNReal BigOperators
@@ -43,13 +51,13 @@ theorem ofDigits_binaryDigit {x : ℝ} (hx : x ∈ Ico 0 1) : Real.ofDigits (bin
           (Real.ofDigits (binaryDigit z) - z) * (1/2) := by
         by_cases h : y < 1/2
         · have hb : binaryDigit y 0 = 0 := by
-            simp only [binaryDigit, binaryCode, h, decide_true, if_true]
-          rw [hb, show z = 2*y from if_pos h]
+            simp only [binaryDigit, binaryCode, h, decide_true, ite_true]
+          rw [hb, show z = 2*y from ite_eq_left h]
           norm_num
           ring
         · have hb : binaryDigit y 0 = 1 := by
-            simp only [binaryDigit, binaryCode, h, decide_false, Bool.false_eq_true, if_false]
-          rw [hb, show z = 2*y-1 from if_neg h]
+            simp only [binaryDigit, binaryCode, h, decide_false, Bool.false_eq_true, ite_false]
+          rw [hb, show z = 2*y-1 from ite_eq_right h]
           norm_num
           ring
       rw [identity, abs_mul, pow_succ, abs_of_pos (by norm_num : (0:ℝ) < 1/2)]
@@ -64,7 +72,8 @@ private theorem measurable_digit (k : ℕ) : Measurable (fun x => binaryCode x k
   induction k with
   | zero =>
     simp only [binaryCode]
-    change Measurable (fun x : ℝ => if x < 1/2 then true else false)
+    rw [show (fun x : ℝ => decide (x < 1/2)) = (fun x : ℝ => if x < 1/2 then true else false) from
+      funext fun x => by simp]
     exact Measurable.ite (measurableSet_lt measurable_id measurable_const)
       measurable_const measurable_const
   | succ k ih =>
@@ -73,7 +82,7 @@ private theorem measurable_digit (k : ℕ) : Measurable (fun x => binaryCode x k
       (by fun_prop) (by fun_prop))
 
 theorem measurable_binaryCode : Measurable binaryCode :=
-  measurable_pi_lambda _ measurable_digit
+  Measurable.of_eval measurable_digit
 
 private def prefixEvent (n : ℕ) (u : ℕ → Set Bool) : Set ℝ :=
   {x | x ∈ Ico 0 1 ∧ ∀ k < n, binaryCode x k ∈ u k}
@@ -82,7 +91,7 @@ private theorem measurable_prefix (n : ℕ) (u : ℕ → Set Bool) :
     MeasurableSet (prefixEvent n u) := by
   apply measurableSet_Ico.inter
   change MeasurableSet {x | ∀ k < n, binaryCode x k ∈ u k}
-  simp only [setOf_forall]
+  simp only [ofPred_forall]
   exact MeasurableSet.iInter fun i => MeasurableSet.iInter fun _ =>
     measurable_digit i MeasurableSet.of_discrete
 
@@ -115,10 +124,10 @@ private theorem prefix_volume (n : ℕ) (u : ℕ → Set Bool) :
       simp only [mem_union, mem_ite_empty_right]
       by_cases hx : x < 1/2
       · simp only [left hx, and_false, or_false, L, A, mem_preimage, prefixEvent,
-          mem_setOf_eq, mem_Ico, binaryCode, hx, if_true, decide_true]
+          mem_ofPred_eq, mem_Ico, binaryCode, hx, ite_true, decide_true]
         grind
       · simp only [right hx, and_false, false_or, R, A, mem_preimage, prefixEvent,
-          mem_setOf_eq, mem_Ico, binaryCode, hx, if_false, decide_false]
+          mem_ofPred_eq, mem_Ico, binaryCode, hx, ite_false, decide_false]
         grind
     have dis : Disjoint L R := Set.disjoint_left.mpr fun x hl hr => by
       have h1 := hl.1.2
@@ -150,7 +159,7 @@ theorem measurePreserving_binaryCode :
   let u := fun i => if i ∈ s then t i else univ
   have he : (binaryCode ⁻¹' (s : Set ℕ).pi t) ∩ Ico 0 1 = prefixEvent n u := by
     ext x
-    simp only [mem_inter_iff, mem_preimage, mem_pi, Finset.mem_coe, prefixEvent, mem_setOf_eq]
+    simp only [mem_inter_iff, mem_preimage, mem_pi, Finset.mem_coe, prefixEvent, mem_ofPred_eq]
     constructor
     · rintro ⟨h,hx⟩
       exact ⟨hx, fun i _ => by by_cases hi : i ∈ s <;> simp [u, hi, h i]⟩
@@ -160,7 +169,7 @@ theorem measurePreserving_binaryCode :
     (.pi s.countable_toSet fun i _ => ht i), Measure.restrict_apply
       (measurable_binaryCode (.pi s.countable_toSet fun i _ => ht i)), he, prefix_volume]
   exact (Finset.prod_subset_one_on_sdiff hs (fun i hi => by
-    simp only [u, if_neg (Finset.mem_sdiff.mp hi).2, measure_univ])
+    simp only [u, ite_eq_right (Finset.mem_sdiff.mp hi).2, measure_univ])
     (fun i hi => by simp [u, hi])).symm
 
 /-- Odd exponents change sign. The coordinate mask may have infinite support. -/
@@ -169,7 +178,7 @@ def flipMask (mask : ℕ → Bool) (w : Omega) : Omega := fun i => if mask i the
 theorem measurePreserving_flipMask (mask : ℕ → Bool) : MeasurePreserving (flipMask mask) mu mu := by
   let f := fun i (b : Bool) => if mask i then !b else b
   have hm (i : ℕ) : Measurable (f i) := measurable_of_finite _
-  refine ⟨measurable_pi_lambda _ fun i => (hm i).comp (measurable_pi_apply i), ?_⟩
+  refine ⟨Measurable.of_eval fun i => (hm i).comp (measurable_pi_apply i), ?_⟩
   change (Measure.infinitePi fun _ : ℕ => coin).map (fun w i => f i (w i)) = _
   rw [Measure.infinitePi_map_pi _ hm]
   unfold mu

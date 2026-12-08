@@ -1,8 +1,16 @@
-import Erdos.Problem524.SmallBallGramComparison
-import Erdos.Problem524.LaplaceGram
-import Erdos.Problem524.IndependentModeLower
-import Erdos.Problem524.SmallBallInterface
-import Mathlib.Analysis.SumIntegralComparisons
+module
+
+public import Erdos.Problem524.SmallBallGramComparison
+public import Erdos.Problem524.LaplaceGram
+public import Erdos.Problem524.IndependentModeLower
+public import Erdos.Problem524.SmallBallInterface
+public import Mathlib.Analysis.SumIntegralComparisons
+
+/-!
+# Erdos/Problem524/FiniteUpperSmallBall.lean
+-/
+
+@[expose] public section
 
 namespace Erdos.Problem524
 
@@ -46,8 +54,9 @@ theorem finiteGaussCov_truncated_error {m n : ℕ} (hn : 0 < n) (t : Fin m → �
   simp only [zero_add] at hu hl
   have hi : ∫ x in 0..(n : ℝ), f x = ((1 - exp (-z)) / z) * n := by
     have hd (x : ℝ) : HasDerivAt (fun y => exp (c * y) / c) (f x) x := by
-      convert (((hasDerivAt_id x).const_mul c).exp.div_const c) using 1
-      simp [f, hc.ne, mul_div_cancel_right₀]
+      have h1 : HasDerivAt (fun y => exp (c * y) / c) (exp (c * x) * (c * 1) / c) x :=
+        ((hasDerivAt_id x).const_mul c).exp.div_const c
+      simpa [f, hc.ne] using h1
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hd x)
       ((show Continuous f by dsimp [f]; fun_prop).intervalIntegrable _ _)]
     simp [c, hn'.ne', div_eq_mul_inv]
@@ -91,7 +100,7 @@ theorem finiteGaussSmallBall_grid_upper {m n : ℕ} (t : Fin m → ℝ) (ht : �
       ∏ i, (sqrt (1 + 2 * (s * (finiteGaussCov_psd n t).1.eigenvalues i)))⁻¹ := by
   let A := {y : EuclideanSpace ℝ (Fin m) | ∀ i, |y i| ≤ r}
   have hm : MeasurableSet A := by
-    simp only [A, Set.setOf_forall]
+    simp only [A, Set.ofPred_forall]
     exact MeasurableSet.iInter fun i => measurableSet_le (by fun_prop) measurable_const
   have hle : finiteGaussSmallBall n r ≤ (multivariateGaussian 0 (finiteGaussCov n t)).real A := by
     unfold Measure.real finiteGaussCov
@@ -121,11 +130,13 @@ theorem finiteGaussSmallBall_mul_pivots {m n : ℕ} (a : ℕ → ℝ) (ha : ∀ 
   let S := finiteGaussCov n (fun k : Fin m => a k)
   let C : Matrix (Fin m) (Fin m) ℝ := fun i j => laplaceMode a j (a i)
   let G : Matrix (Fin m) (Fin m) ℝ := fun i j => 1 / (a i + a j)
-  have hG : C * Cᴴ = G := by simpa [C, G] using laplace_grid_gram a ha m
+  have hG : C * Cᴴ = G := by
+    rw [Matrix.conjTranspose_eq_transpose_of_trivial]
+    simpa [C, G] using laplace_grid_gram a ha m
   have hS : S.PosSemidef := finiteGaussCov_psd _ _
   have hps := diagonal_shift_sub_psd
     (((hG ▸ (posSemidef_self_mul_conjTranspose C)).1).sub hS.1) he
-    (d := r ^ 2) (fun i j => by simpa [sub_apply, G, S, abs_sub_comm] using herr i j)
+    (d := r ^ 2) (fun i j => by rw [Matrix.sub_apply]; simpa [G, S, abs_sub_comm] using herr i j)
     (by simpa using hd)
   have hp : (r ^ 2 • (1 : Matrix (Fin m) (Fin m) ℝ) + S - C * Cᴴ).PosSemidef := by
     rw [hG]

@@ -1,5 +1,13 @@
-import Erdos.Problem1144.HarperCandidateReflection
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
+module
+
+public import Erdos.Problem1144.HarperCandidateReflection
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+
+/-!
+# Erdos/Problem1144/HarperCandidateGaussianComparison.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix Set
 open scoped BigOperators RealInnerProductSpace

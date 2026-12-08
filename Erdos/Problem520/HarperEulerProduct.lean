@@ -1,5 +1,13 @@
-import Erdos.Problem520.ExactEnergyMartingale
-import Erdos.Problem520.OrthogonalMaximal
+module
+
+public import Erdos.Problem520.ExactEnergyMartingale
+public import Erdos.Problem520.OrthogonalMaximal
+
+/-!
+# Erdos/Problem520/HarperEulerProduct.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped BigOperators
@@ -198,7 +206,7 @@ theorem integral_harperEulerDensity (y : ℕ) (t : ℝ) :
           (x * Real.sin (t * Real.log (p.1 : ℝ)) /
             Real.sqrt (p.1 : ℝ)) ^ 2)
       (fun _ ↦ by fun_prop)
-    simpa only [X, harperEulerFactor, Function.comp_apply] using hcomp
+    simpa only [X, harperEulerFactor, Function.comp_def] using hcomp
   have hprod := hX.integral_fun_prod_eq_prod_integral
     (fun p ↦ (stronglyMeasurable_harperEulerFactor p.1 t).aestronglyMeasurable)
   unfold harperEulerDensity primeEnergyNormalizer

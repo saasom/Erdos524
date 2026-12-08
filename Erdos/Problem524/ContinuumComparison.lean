@@ -1,4 +1,12 @@
-import Erdos.Problem524.EndpointMesh
+module
+
+public import Erdos.Problem524.EndpointMesh
+
+/-!
+# Erdos/Problem524/ContinuumComparison.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set Erdos.Problem1144
 

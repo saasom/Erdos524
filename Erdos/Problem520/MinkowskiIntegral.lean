@@ -1,6 +1,14 @@
-import Mathlib.MeasureTheory.Integral.MeanInequalities
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Prod
+module
+
+public import Mathlib.MeasureTheory.Integral.MeanInequalities
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Prod
+
+/-!
+# Erdos/Problem520/MinkowskiIntegral.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped ENNReal
@@ -42,7 +50,7 @@ theorem lintegral_Lp_lintegral_le
   let B : ℝ≥0∞ := ∫⁻ z, (∫⁻ ω, F z ω ^ p ∂μ) ^ (1 / p) ∂ν
   have hH : Measurable H := hF.lintegral_prod_left
   have hFswap : Measurable (Function.uncurry (fun ω z => F z ω)) := by
-    simpa [Function.uncurry, Function.comp_def] using hF.comp measurable_swap
+    simpa [Function.uncurry_def, Function.comp_def] using hF.comp measurable_swap
   change I ^ (1 / p) ≤ B
   rcases hp.eq_or_lt with rfl | hp
   · simpa only [I, B, H, one_div, inv_one, ENNReal.rpow_one] using
@@ -81,11 +89,11 @@ theorem lintegral_Lp_lintegral_le
           (hF.comp measurable_prodMk_left).aemeasurable
         have hholder := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hpq hzF
           (hH.pow_const (p - 1)).aemeasurable
-        simpa only [← ENNReal.rpow_mul, hpq.sub_one_mul_conj, I] using hholder
+        simpa only [Pi.mul_def, ← ENNReal.rpow_mul, hpq.sub_one_mul_conj, I] using hholder
       _ = B * I ^ (1 / p.conjExponent) := by
         have hFp : Measurable
             (Function.uncurry (fun z ω => F z ω ^ p)) := by
-          simpa [Function.uncurry] using hF.pow_const p
+          simpa [Function.uncurry_def] using hF.pow_const p
         have hAz : Measurable fun z =>
             (∫⁻ ω, F z ω ^ p ∂μ) ^ (1 / p) :=
           hFp.lintegral_prod_right.pow_const (1 / p)

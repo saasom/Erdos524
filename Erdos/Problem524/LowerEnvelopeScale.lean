@@ -1,5 +1,13 @@
-import Erdos.Problem524.SmallBallInterface
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import Erdos.Problem524.SmallBallInterface
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+/-!
+# Erdos/Problem524/LowerEnvelopeScale.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
@@ -51,7 +59,7 @@ theorem halfDegree_budget (k : ℕ) (a d C : ℝ) (ha : 0 < a) (hC : 0 < C) :
   let L := a * envelopeScale n - d
   have hLp : 0 ≤ L := sub_nonneg.mpr hL
   have hsmall : envelopeScale n ≤ Real.log (Real.log n) := by
-    simpa only [Real.rpow_one] using
+    simpa only [envelopeScale, Real.rpow_one] using
       Real.rpow_le_rpow_of_exponent_le hll (by norm_num : (1:ℝ)/3 ≤ 1)
   have hLin : L ≤ (a+1)*Real.log (Real.log n) := by
     dsimp [L]

@@ -1,6 +1,14 @@
-import Erdos.Problem524.FiniteAnalyticMesh
-import Erdos.Problem524.ShortAnalyticChart
-import Erdos.Problem524.CosineMesh
+module
+
+public import Erdos.Problem524.FiniteAnalyticMesh
+public import Erdos.Problem524.ShortAnalyticChart
+public import Erdos.Problem524.CosineMesh
+
+/-!
+# Erdos/Problem524/LongAnalyticChart.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Matrix Finset Real Set
 open scoped ENNReal

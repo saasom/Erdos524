@@ -1,5 +1,13 @@
-import Erdos.Problem524.IndependentModeLower
-import Mathlib.MeasureTheory.Integral.Pi
+module
+
+public import Erdos.Problem524.IndependentModeLower
+public import Mathlib.MeasureTheory.Integral.Pi
+
+/-!
+# Erdos/Problem524/CubeVolume.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Set Real Finset
 open scoped ENNReal Function

@@ -1,5 +1,13 @@
-import Erdos.Problem524.CubeVolume
-import Erdos.Problem524.SmallBallGramComparison
+module
+
+public import Erdos.Problem524.CubeVolume
+public import Erdos.Problem524.SmallBallGramComparison
+
+/-!
+# Erdos/Problem524/CollisionEllipsoid.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix Set WithLp Real Finset
 open scoped ENNReal
@@ -8,7 +16,7 @@ namespace Erdos.Problem524
 
 variable {k : ℕ} {K : Matrix (Fin k) (Fin k) ℝ}
 
-private noncomputable def axis (h : K.PosSemidef) (i : Fin k) :=
+noncomputable def axis (h : K.PosSemidef) (i : Fin k) :=
   sqrt (1 + h.1.eigenvalues i)
 
 private lemma one_le_axis (h : K.PosSemidef) (i : Fin k) : 1 ≤ axis h i := by
@@ -77,7 +85,7 @@ private lemma gaussian_energy_quarter (k : ℕ) :
     3 / 4 ≤ (Measure.pi fun _ : Fin k => gaussianReal 0 1).real
       {x | ∑ i, x i ^ 2 ≤ 4 * (k : ℝ)} := by
   cases k with
-  | zero => norm_num [Set.setOf_true]
+  | zero => norm_num [Set.ofPred_true]
   | succ k =>
     let μ := Measure.pi fun _ : Fin (k + 1) => gaussianReal 0 1
     let Q := fun x : Fin (k + 1) → ℝ => ∑ i, x i ^ 2
@@ -89,13 +97,13 @@ private lemma gaussian_energy_quarter (k : ℕ) :
       simpa using (variance_eq_integral (μ := gaussianReal 0 1) (X := id)
         measurable_id.aemeasurable).symm
     have hE : ∫ x, Q x ∂μ = k + 1 := by
-      rw [show (∫ x, Q x ∂μ) = _ from integral_finset_sum _ fun i _ => hμ i]
+      rw [show (∫ x, Q x ∂μ) = _ from integral_finsetSum _ fun i _ => hμ i]
       simp [μ, integral_comp_eval (μ := fun _ : Fin (k + 1) => gaussianReal 0 1)
         (f := fun x : ℝ => x ^ 2) hsq.1, h1]
     let b := 4 * ((k : ℝ) + 1)
     have hm := mul_meas_ge_le_integral_of_nonneg (μ := μ) (f := Q)
       (ae_of_all _ fun _ => sum_nonneg fun _ _ => sq_nonneg _)
-      (integrable_finset_sum _ fun i _ => hμ i) b
+      (integrable_finsetSum _ fun i _ => hμ i) b
     rw [hE] at hm
     have ht : μ.real {x | b ≤ Q x} ≤ 1 / 4 := by
       apply le_of_mul_le_mul_left (a := b) _ (by dsimp [b]; positivity)

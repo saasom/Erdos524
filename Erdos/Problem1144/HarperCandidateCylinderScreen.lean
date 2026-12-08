@@ -1,5 +1,13 @@
-import Erdos.Problem1144.HarperCandidateEnvelope
-import Erdos.Problem1144.HarperCandidateScreen
+module
+
+public import Erdos.Problem1144.HarperCandidateEnvelope
+public import Erdos.Problem1144.HarperCandidateScreen
+
+/-!
+# Erdos/Problem1144/HarperCandidateCylinderScreen.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Set Filter
 open scoped BigOperators ENNReal
@@ -13,7 +21,7 @@ theorem candidateCylinder_freshSignFlip_preimage
   have hrestrict (ω : Omega) : s.restrict (freshSignFlip t ω) = s.restrict ω := by
     funext p
     have hp : (p : ℕ) ∉ t := fun ht => Finset.disjoint_left.mp hst p.property ht
-    simp only [Finset.restrict_def, freshSignFlip, if_neg hp]
+    simp only [Finset.restrict_def, freshSignFlip, ite_eq_right hp]
   ext ω
   change s.restrict (freshSignFlip t ω) ∈ ({η} : Set (s → Bool)) ↔
     s.restrict ω ∈ ({η} : Set (s → Bool))
@@ -29,7 +37,7 @@ theorem candidateCylinderLaw_freshSignFlip
     (candidateCylinder_freshSignFlip_preimage s t η hst)
   refine ⟨measurable_freshSignFlip t, ?_⟩
   unfold candidateCylinderLaw ProbabilityTheory.cond
-  rw [Measure.map_smul, h.map_eq]
+  rw [Measure.map_smul _ (measurable_freshSignFlip t).aemeasurable, h.map_eq]
 
 /-- Once the old cutoff contains a fixed assignment, the common grid flip
 preserves its conditional law. No fresh coordinate is included in conditioning. -/
@@ -102,7 +110,7 @@ theorem candidate_conditionalEnvelope_gap_of_finiteScreens
   apply candidate_envelope_gap_of_approximate_screens hρ
   intro ε hε
   obtain ⟨X, m, N, b, hm, hs, hN, hbudget, hcross⟩ := h M s η ε hε
-  letI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
   apply candidate_measureReal_complete_envelope_le_of_absolute_crossing
     X N (fun i => (hN i).2) (candidateCylinderLaw_gridFreshFlip s η X N hs)
     M b ρ (1 - ε)

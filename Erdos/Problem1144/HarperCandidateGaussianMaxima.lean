@@ -1,6 +1,14 @@
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Probability.Moments.SubGaussian
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Moments.SubGaussian
+public import Mathlib.MeasureTheory.Integral.Prod
+
+/-!
+# Erdos/Problem1144/HarperCandidateGaussianMaxima.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped BigOperators NNReal
@@ -16,18 +24,35 @@ coordinates is not needed: Gaussian tails and a union bound control the whole
 maximum, and a common random variance bound is handled by Markov and Fubini.
 -/
 
+private lemma aemeasurable_of_map_gaussianReal_ne_zero
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : Ω → ℝ} {σ : ℝ≥0} (hX : P.map X = gaussianReal 0 σ) (hσ0 : σ ≠ 0) :
+    AEMeasurable X P := by
+  by_contra hnot
+  have hmap := Measure.map_of_not_aemeasurable_of_ne_zero hnot (IsProbabilityMeasure.ne_zero P)
+  rw [hX] at hmap
+  have h1 : gaussianReal 0 σ {Classical.ofNonempty} = 1 := by
+    rw [hmap, Measure.dirac_apply' _ (measurableSet_singleton _)]
+    simp
+  have : NullSingletonClass (gaussianReal 0 σ) := nullSingletonClass_gaussianReal hσ0
+  have h0 : gaussianReal 0 σ {Classical.ofNonempty} = 0 := measure_singleton _
+  exact one_ne_zero (h1.symm.trans h0)
+
 /-- A centered Gaussian marginal is subgaussian with every larger variance
 parameter. No joint independence is involved. -/
 theorem candidate_hasSubgaussianMGF_of_gaussianReal
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → ℝ} {σ v : ℝ≥0}
-    (hX : P.map X = gaussianReal 0 σ) (hσ : σ ≤ v) :
+    (hX : P.map X = gaussianReal 0 σ) (hσ : σ ≤ v)
+    (hXm : AEMeasurable X P ∨ σ ≠ 0 := by first | left; fun_prop | right; simp) :
     HasSubgaussianMGF X v P where
   integrable_exp_mul t := by
-    rw [← mgf_pos_iff, mgf_gaussianReal hX t]
+    have hm : AEMeasurable X P := hXm.elim id (aemeasurable_of_map_gaussianReal_ne_zero hX)
+    rw [← mgf_pos_iff, mgf_gaussianReal ⟨hm, hX⟩ t]
     exact Real.exp_pos _
   mgf_le t := by
-    rw [mgf_gaussianReal hX t, zero_mul, zero_add]
+    have hm : AEMeasurable X P := hXm.elim id (aemeasurable_of_map_gaussianReal_ne_zero hX)
+    rw [mgf_gaussianReal ⟨hm, hX⟩ t, zero_mul, zero_add]
     apply Real.exp_le_exp.mpr
     gcongr
 
@@ -35,12 +60,13 @@ theorem candidate_hasSubgaussianMGF_of_gaussianReal
 theorem candidate_gaussian_absolute_tail_le
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → ℝ} {σ v : ℝ≥0} {r : ℝ}
-    (hX : P.map X = gaussianReal 0 σ) (hσ : σ ≤ v) (hr : 0 ≤ r) :
+    (hX : P.map X = gaussianReal 0 σ) (hσ : σ ≤ v) (hr : 0 ≤ r)
+    (hXm : AEMeasurable X P ∨ σ ≠ 0 := by first | left; fun_prop | right; simp) :
     P.real {ω | r ≤ |X ω|} ≤ 2 * Real.exp (-r ^ 2 / (2 * v)) := by
-  have h := candidate_hasSubgaussianMGF_of_gaussianReal hX hσ
+  have h := candidate_hasSubgaussianMGF_of_gaussianReal hX hσ hXm
   have heq : {ω | r ≤ |X ω|} = {ω | r ≤ X ω} ∪ {ω | r ≤ -X ω} := by
     ext ω
-    simp only [mem_setOf_eq, mem_union]
+    simp only [mem_ofPred_eq, mem_union]
     exact le_abs
   rw [heq]
   calc
@@ -56,7 +82,9 @@ theorem candidate_gaussian_maximum_tail_le
     {P : Measure Ω} [IsProbabilityMeasure P]
     {X : ι → Ω → ℝ} {σ : ι → ℝ≥0} {v : ℝ≥0} {r : ℝ}
     (hX : ∀ i, P.map (X i) = gaussianReal 0 (σ i))
-    (hσ : ∀ i, σ i ≤ v) (hr : 0 ≤ r) :
+    (hσ : ∀ i, σ i ≤ v) (hr : 0 ≤ r)
+    (hXm : ∀ i, AEMeasurable (X i) P ∨ σ i ≠ 0 :=
+      by intro i; first | left; fun_prop | right; simp) :
     P.real {ω | ∃ i, r ≤ |X i ω|} ≤
       2 * Fintype.card ι * Real.exp (-r ^ 2 / (2 * v)) := by
   classical
@@ -64,7 +92,7 @@ theorem candidate_gaussian_maximum_tail_le
   calc
     _ ≤ ∑ i, P.real {ω | r ≤ |X i ω|} := measureReal_iUnion_fintype_le _
     _ ≤ ∑ _i : ι, 2 * Real.exp (-r ^ 2 / (2 * v)) :=
-      Finset.sum_le_sum fun i _ ↦ candidate_gaussian_absolute_tail_le (hX i) (hσ i) hr
+      Finset.sum_le_sum fun i _ ↦ candidate_gaussian_absolute_tail_le (hX i) (hσ i) hr (hXm i)
     _ = 2 * Fintype.card ι * Real.exp (-r ^ 2 / (2 * v)) := by simp; ring
 
 private theorem candidate_product_event_real_eq_integral
@@ -81,9 +109,12 @@ private theorem candidate_product_event_real_eq_integral
     _ = _ := by
       apply integral_congr_ae
       filter_upwards [] with ω
-      simpa [Set.indicator] using integral_indicator_const (μ := P) (1 : ℝ)
+      have hpre : (fun ξ : Ξ ↦ (ω, ξ)) ⁻¹' E = {ξ | (ω, ξ) ∈ E} := by ext; simp
+      have h := integral_indicator_const (μ := P) (1 : ℝ)
         (hE.preimage (show Measurable (fun ξ : Ξ ↦ (ω, ξ)) from
           measurable_const.prodMk measurable_id))
+      rw [hpre] at h
+      simpa [Set.indicator] using h
 
 /-- A random common variance bound suffices to control a conditional Gaussian
 maximum. This is the precise error estimate used when averaging over the
@@ -106,8 +137,9 @@ theorem candidate_gaussian_maximum_tail_le_random_variance
   let c : ℝ := 2 * Fintype.card ι * Real.exp (-r ^ 2 / (2 * v))
   have hE : MeasurableSet E := by
     change MeasurableSet {z | ∃ i, r ≤ |X i z|}
-    simp only [setOf_exists]
-    exact MeasurableSet.iUnion fun i ↦ measurableSet_le measurable_const (hXmeas i).abs
+    simp only [ofPred_exists]
+    exact MeasurableSet.iUnion fun i ↦
+      measurableSet_le measurable_const (continuous_abs.measurable.comp (hXmeas i))
   have hB : MeasurableSet B := measurableSet_lt measurable_const hVmeas
   have hc : 0 ≤ c := by dsimp [c]; positivity
   have hi : Integrable (E.indicator (fun _ ↦ (1 : ℝ))) (Q.prod P) :=
@@ -130,6 +162,7 @@ theorem candidate_gaussian_maximum_tail_le_random_variance
     · have hV : V ω ≤ v := le_of_not_gt hω
       simpa only [Set.indicator_of_notMem hω, zero_add] using
         candidate_gaussian_maximum_tail_le (hX ω) (fun i ↦ (hσ ω i).trans hV) hr
+          (fun i ↦ Or.inl ((hXmeas i).comp (measurable_const.prodMk measurable_id)).aemeasurable)
   have hint := integral_mono hfint
     (((integrable_const (μ := Q) (1 : ℝ)).indicator hB).add (integrable_const c)) hfbound
   simp only [Pi.add_apply] at hint

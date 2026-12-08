@@ -1,4 +1,12 @@
-import Erdos.Shared.Basic
+module
+
+public import Erdos.Shared.Basic
+
+/-!
+# Erdos/Problem1144/Basic.lean
+-/
+
+@[expose] public section
 
 namespace Erdos
 namespace Problem1144

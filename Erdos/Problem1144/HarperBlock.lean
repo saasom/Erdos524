@@ -1,4 +1,12 @@
-import Erdos.Problem1144.PositiveBlockCertificate
+module
+
+public import Erdos.Problem1144.PositiveBlockCertificate
+
+/-!
+# Erdos/Problem1144/HarperBlock.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter
 open scoped ENNReal Topology

@@ -1,4 +1,12 @@
-import Erdos.Problem1144.HarperFreshCoefficientScreen
+module
+
+public import Erdos.Problem1144.HarperFreshCoefficientScreen
+
+/-!
+# Erdos/Problem1144/HarperCandidateReflection.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators

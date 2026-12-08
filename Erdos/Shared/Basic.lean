@@ -1,5 +1,13 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
+
+/-!
+# Erdos/Shared/Basic.lean
+-/
+
+@[expose] public section
 
 namespace Erdos
 

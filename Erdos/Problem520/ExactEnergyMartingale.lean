@@ -1,4 +1,12 @@
-import Erdos.Problem520.NormalizedEnergy
+module
+
+public import Erdos.Problem520.NormalizedEnergy
+
+/-!
+# Erdos/Problem520/ExactEnergyMartingale.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal

@@ -1,6 +1,14 @@
-import Erdos.Problem520.HarperBlockSchedule
-import Mathlib.Analysis.SumIntegralComparisons
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Erdos.Problem520.HarperBlockSchedule
+public import Mathlib.Analysis.SumIntegralComparisons
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+
+/-!
+# Erdos/Problem520/HarperCubicTail.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory Set
 open scoped BigOperators
@@ -105,7 +113,7 @@ theorem harperBlockCubicRemainder_scheduled_le (y j : ℕ) :
     intro n hn
     rw [Finset.mem_map] at hn
     obtain ⟨p, hp, rfl⟩ := hn
-    simpa only [Finset.mem_Ioc, e, A, B] using
+    simpa only [Finset.mem_Ioc, e, A, B, Function.Embedding.subtype_apply] using
       (mem_harperScheduledPrimeBlock p).mp hp
   have hsum :
       (∑ n ∈ S.map e, (Real.sqrt (n : ℝ))⁻¹ ^ 3) ≤

@@ -1,7 +1,15 @@
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.Data.Nat.Log
-import Erdos.Problem520.HarperGaussianBarrier
+module
+
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Data.Nat.Log
+public import Erdos.Problem520.HarperGaussianBarrier
+
+/-!
+# Erdos/Problem520/HarperGaussianWalk.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal
@@ -40,8 +48,7 @@ theorem gaussianKilledPotential_succ (n : ℕ) (x : ℝ) :
 private theorem integrable_id_gaussianReal_zero_one :
     Integrable (fun z : ℝ ↦ z) (gaussianReal 0 1) := by
   exact memLp_one_iff_integrable.mp
-    (by simpa only [id_eq] using
-      (memLp_id_gaussianReal' (μ := 0) (v := 1) 1 (by norm_num)))
+    (memLp_id_gaussianReal' (μ := 0) (v := 1) 1 (by norm_num))
 
 private theorem integrable_gaussianBarrierAffine (x : ℝ) :
     Integrable (fun z : ℝ ↦ x - z + 2) (gaussianReal 0 1) := by
@@ -125,7 +132,7 @@ theorem measurable_gaussianWalkKilledPayoff_joint (n : ℕ) :
       gaussianWalkKilledPayoff n p.1 p.2) := by
   induction n with
   | zero =>
-      simpa only [gaussianWalkKilledPayoff_zero] using
+      simpa only [gaussianWalkKilledPayoff_zero, Pi.add_def] using
         (measurable_fst.add measurable_const)
   | succ n ih =>
       simp only [gaussianWalkKilledPayoff_succ]
@@ -133,7 +140,7 @@ theorem measurable_gaussianWalkKilledPayoff_joint (n : ℕ) :
         (measurable_pi_apply 0).comp measurable_snd
       have htail : Measurable
           (fun p : ℝ × (Fin (n + 1) → ℝ) ↦ fun i : Fin n ↦ p.2 i.succ) :=
-        measurable_pi_lambda _ fun i ↦
+        Measurable.of_eval fun i ↦
           (measurable_pi_apply i.succ).comp measurable_snd
       apply Measurable.ite
       · exact measurableSet_le hhead measurable_fst
@@ -156,7 +163,7 @@ theorem gaussianWalkKilledPayoff_eq_of_survives (n : ℕ) (x : ℝ)
   | succ n ih =>
     rw [gaussianWalkKilledPayoff_succ]
     have hfirst : omega 0 ≤ x := h.1
-    rw [if_pos hfirst,
+    rw [ite_eq_left hfirst,
       ih (x - omega 0) (fun i ↦ omega i.succ) h.2]
     simp only [gaussianWalkTerminalDistance]
     rw [Fin.sum_univ_succ]
@@ -171,11 +178,11 @@ theorem gaussianWalkKilledPayoff_eq_zero_of_not_survives (n : ℕ) (x : ℝ)
   | succ n ih =>
       rw [gaussianWalkKilledPayoff_succ]
       by_cases hfirst : omega 0 ≤ x
-      · rw [if_pos hfirst]
+      · rw [ite_eq_left hfirst]
         apply ih
         intro htail
         exact h ⟨hfirst, htail⟩
-      · rw [if_neg hfirst]
+      · rw [ite_eq_right hfirst]
 
 /-- A simple `L¹` majorant for the killed terminal payoff. -/
 theorem norm_gaussianWalkKilledPayoff_le (n : ℕ) (x : ℝ)
@@ -257,10 +264,10 @@ theorem integral_gaussianWalkKilledPayoff_eq (n : ℕ) (x : ℝ) :
       apply integral_congr_ae
       exact Filter.Eventually.of_forall fun z ↦ by
         by_cases hz : z ≤ x
-        · simp only [hz, if_true, mem_Iic, Set.indicator_of_mem]
+        · simp only [hz, ite_true, mem_Iic, Set.indicator_of_mem]
           simpa only [Ptail] using ih (x - z)
         · have hnot : z ∉ Iic x := hz
-          simp only [hz, if_false, integral_zero,
+          simp only [hz, ite_false, integral_zero,
             Set.indicator_of_notMem hnot]
 
 /-- The sum of `n` coordinates on the finite iid standard-Gaussian product
@@ -320,7 +327,7 @@ theorem measurableSet_gaussianWalkSurvivalSet (n : ℕ) {x : ℝ} (hx : 0 ≤ x)
   have heq : gaussianWalkSurvivalSet n x =
       gaussianWalkKilledPayoff n x ⁻¹' Ioi 0 := by
     ext omega
-    simp only [gaussianWalkSurvivalSet, mem_setOf_eq, mem_preimage, mem_Ioi]
+    simp only [gaussianWalkSurvivalSet, mem_ofPred_eq, mem_preimage, mem_Ioi]
     constructor
     · intro h
       rw [gaussianWalkKilledPayoff_eq_of_survives n x omega h]
@@ -343,7 +350,7 @@ theorem integrable_gaussianWalkTerminalDistance (n : ℕ) (x : ℝ) :
   unfold gaussianWalkTerminalDistance
   have hsum : Integrable (fun omega : Fin n → ℝ ↦ ∑ i, omega i)
       (Measure.pi fun _ : Fin n ↦ gaussianReal 0 1) := by
-    exact integrable_finset_sum Finset.univ fun i _hi ↦ heval i
+    exact integrable_finsetSum Finset.univ fun i _hi ↦ heval i
   exact (integrable_const (μ :=
     Measure.pi fun _ : Fin n ↦ gaussianReal 0 1) x).sub hsum
 
@@ -570,14 +577,16 @@ theorem measurable_gaussianWalkKilledTerminalPayoff_joint
     Measurable (fun p : ℝ × (Fin n → ℝ) ↦
       gaussianWalkKilledTerminalPayoff f n p.1 p.2) := by
   induction n with
-  | zero => simpa [gaussianWalkKilledTerminalPayoff] using hf.comp measurable_fst
+  | zero =>
+      simpa [gaussianWalkKilledTerminalPayoff, Function.comp_def] using
+        hf.comp measurable_fst
   | succ n ih =>
       simp only [gaussianWalkKilledTerminalPayoff]
       have hhead : Measurable (fun p : ℝ × (Fin (n + 1) → ℝ) ↦ p.2 0) :=
         (measurable_pi_apply 0).comp measurable_snd
       have htail : Measurable
           (fun p : ℝ × (Fin (n + 1) → ℝ) ↦ fun i : Fin n ↦ p.2 i.succ) :=
-        measurable_pi_lambda _ fun i ↦
+        Measurable.of_eval fun i ↦
           (measurable_pi_apply i.succ).comp measurable_snd
       apply Measurable.ite
       · exact measurableSet_le hhead measurable_fst
@@ -657,10 +666,10 @@ theorem integral_gaussianWalkKilledTerminalPayoff_eq
       apply integral_congr_ae
       exact Filter.Eventually.of_forall fun z ↦ by
         by_cases hz : z ≤ x
-        · simp only [hz, if_true, mem_Iic, Set.indicator_of_mem]
+        · simp only [hz, ite_true, mem_Iic, Set.indicator_of_mem]
           simpa only [Ptail] using ih (x - z)
         · have hnot : z ∉ Iic x := hz
-          simp only [hz, if_false, integral_zero,
+          simp only [hz, ite_false, integral_zero,
             Set.indicator_of_notMem hnot]
 
 theorem gaussianWalkKilledTerminalPayoff_eq_of_survives
@@ -671,7 +680,7 @@ theorem gaussianWalkKilledTerminalPayoff_eq_of_survives
   induction n generalizing x with
   | zero => simp [gaussianWalkKilledTerminalPayoff, gaussianWalkTerminalDistance]
   | succ n ih =>
-      rw [gaussianWalkKilledTerminalPayoff, if_pos h.1,
+      rw [gaussianWalkKilledTerminalPayoff, ite_eq_left h.1,
         ih (x - omega 0) (fun i ↦ omega i.succ) h.2]
       simp only [gaussianWalkTerminalDistance]
       rw [Fin.sum_univ_succ]
@@ -687,10 +696,10 @@ theorem gaussianWalkKilledTerminalPayoff_eq_zero_of_not_survives
   | succ n ih =>
       rw [gaussianWalkKilledTerminalPayoff]
       by_cases hfirst : omega 0 ≤ x
-      · rw [if_pos hfirst]
+      · rw [ite_eq_left hfirst]
         exact ih (x - omega 0) (fun i ↦ omega i.succ)
           (fun htail ↦ h ⟨hfirst, htail⟩)
-      · rw [if_neg hfirst]
+      · rw [ite_eq_right hfirst]
 
 /-- Set-integral version of the Markov identity. -/
 theorem integralOn_gaussianWalkSurvival_eq_killedExpectation
@@ -803,8 +812,7 @@ theorem gaussianWalkSurvivalProbability_le_fourthRoot
 theorem gaussianWalkSurvivalProbability_add (m n : ℕ) (x : ℝ) :
     gaussianWalkSurvivalProbability (m + n) x =
       gaussianKilledExpectation m (gaussianWalkSurvivalProbability n) x := by
-  simpa only [gaussianWalkSurvivalProbability] using
-    gaussianKilledExpectation_add m n (fun _ ↦ (1 : ℝ)) x
+  exact gaussianKilledExpectation_add m n (fun _ ↦ (1 : ℝ)) x
 
 /-- Concrete Markov/concatenation identity: after surviving the first `m`
 steps, restart from the random terminal distance for the remaining `n`
@@ -1270,10 +1278,12 @@ theorem gaussianWalkTimeBarrierSurvives_const_iff
       constructor <;> rintro ⟨hfirst, htail⟩
       · constructor
         · linarith
-        · convert htail using 1 <;> ring
+        · convert htail using 1
+          ring
       · constructor
         · linarith
-        · convert htail using 1 <;> ring
+        · convert htail using 1
+          ring
 
 /-- Any deterministic barrier bounded by `B` is controlled by the flat
 barrier at `B`. -/

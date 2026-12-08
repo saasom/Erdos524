@@ -1,4 +1,12 @@
-import Erdos.Problem520.Equation16Helpers
+module
+
+public import Erdos.Problem520.Equation16Helpers
+
+/-!
+# Erdos/Problem520/NormalizedEnergy.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory Set
 open scoped BigOperators

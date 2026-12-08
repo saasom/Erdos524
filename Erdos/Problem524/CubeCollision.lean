@@ -1,5 +1,13 @@
-import Erdos.Problem524.ThetaOneAudit
-import Erdos.Problem524.CollisionEllipsoid
+module
+
+public import Erdos.Problem524.ThetaOneAudit
+public import Erdos.Problem524.CollisionEllipsoid
+
+/-!
+# Erdos/Problem524/CubeCollision.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix Set WithLp Real
 
@@ -22,12 +30,13 @@ theorem measurePreserving_gaussianDifference (n : ℕ) :
       (fun j => if j = i then -(sqrt 2)⁻¹ else 0)
   have hg : A * Aᴴ = 1 := by
     ext i j
+    simp only [mul_apply, conjTranspose_apply, star_trivial]
     by_cases h : i = j
     · subst j
-      simp [A, mul_apply, Fintype.sum_sum_type, ite_mul]
+      simp [A, Fintype.sum_sum_type, ite_mul]
       field_simp
       nlinarith [sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-    · simp [A, mul_apply, Fintype.sum_sum_type, ite_mul, h, Ne.symm h]
+    · simp [A, Fintype.sum_sum_type, ite_mul, h, Ne.symm h]
   have hp := Problem1144.candidate_measurePreserving_pi_gaussian_linear A
   rw [hg, multivariateGaussian_zero_one, ← map_pi_eq_stdGaussian] at hp
   have hb : MeasurePreserving (ofLp : EuclideanSpace ℝ (Fin n) → (Fin n → ℝ))
@@ -129,10 +138,10 @@ theorem gaussian_cube_collision {n k : ℕ} (Z : Matrix (Fin k) (Fin n) ℝ)
     rwa [measure_iUnion hd (fun m => measurableSet_unitCube m.val),
       show (fun m : idx => volume (unitCube m.val)) = (fun _ => 1) from
         funext fun _ => volume_unitCube _] at hv
-  haveI : Finite idx := Finite.of_not_infinite fun hi => by
+  have : Finite idx := Finite.of_not_infinite fun hi => by
     rw [ENNReal.tsum_const_eq_top_of_ne_zero one_ne_zero] at hcount
     exact ENNReal.ofReal_ne_top (top_unique hcount)
-  letI := Fintype.ofFinite idx
+  let := Fintype.ofFinite idx
   have hD : 0 ≤ D := by dsimp [D]; positivity
   have hcard : (Fintype.card idx : ℝ) ≤ D := by
     simpa [tsum_fintype, ENNReal.toReal_ofReal hD] using

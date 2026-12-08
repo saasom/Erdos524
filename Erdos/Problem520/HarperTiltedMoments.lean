@@ -1,5 +1,13 @@
-import Erdos.Problem520.HarperLogTaylor
-import Erdos.Problem520.HarperTiltedLaw
+module
+
+public import Erdos.Problem520.HarperLogTaylor
+public import Erdos.Problem520.HarperTiltedLaw
+
+/-!
+# Erdos/Problem520/HarperTiltedMoments.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal

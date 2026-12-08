@@ -1,4 +1,12 @@
-import Erdos.Problem520.HarperTiltedMoments
+module
+
+public import Erdos.Problem520.HarperTiltedMoments
+
+/-!
+# Erdos/Problem520/HarperTiltedBounds.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped BigOperators

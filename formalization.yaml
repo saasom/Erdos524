@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 524: Sharp upper envelope and exact deterministic constant lower envelope for random Littlewood polynomials on [-1, 1]"
+  description: >
+    Unconditional Lean 4 + Mathlib formalization resolving Erdős Problem #524 on the almost-everywhere
+    order of magnitude of M_n(t) = sup_{x ∈ [-1, 1]} |∑_{k=1}^n ε_k(t) x^k| for the Rademacher signs
+    ε_k(t) = (-1)^{b_k(t)} from the binary expansion of t ∈ (0, 1). The verified theorems establish:
+    (1) the sharp Salem–Zygmund upper envelope limsup_{n → ∞} M_n(t) / √(2 n log log n) = 1 a.e.
+    (erdos524_upperEnvelope);
+    (2) the sharp logarithmic lower envelope liminf_{n → ∞} log(M_n(t) / √n) / (log log n)^{1/3} =
+    -(3 π² / 4)^{1/3} a.e. (erdos524_lowerEnvelope_bounds, erdos524_lowerEnvelope, erdos524);
+    (3) the Θ(1)-precision elementary lower envelope with deterministic constants 0 < c ≤ C < ∞
+    bounding liminf_{n → ∞} M_n(t) / (√n exp(-(3 π² / 4)^{1/3} (log log n)^{1/3})) (erdos524_theta1_bounds,
+    erdos524_theta1_liminf, erdos524_theta1), obtained by upgrading the finite-degree Gaussian small-ball
+    asymptotics to full O(L²) precision via a uniform Cauchy determinant bound, moving quantile-grid
+    comparison, and independent-copy cube-collision lower bound; and
+    (4) the exact-constant upgrade (erdos524_theta1_exact_liminf, erdos524_exactConstant) via
+    Kolmogorov's 0–1 law, proving that there exists a single deterministic constant 0 < K_* < ∞
+    such that liminf_{n → ∞} M_n(t) / (√n exp(-(3 π² / 4)^{1/3} (log log n)^{1/3})) = K_* a.e.
+    All proofs depend solely on Lean core and canonical Mathlib, with zero sorry and only the three
+    standard axioms (propext, Classical.choice, Quot.sound).
+  authors:
+    - "Sigurd Høystad"
+  responsible_maintainers:
+    - "Sigurd Høystad"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Exact constant-factor lower envelope for random Littlewood polynomials on [-1, 1] (Erdős Problem #524)"
+    authors:
+      - "Sigurd Høystad"
+    type: "original-proof"
+    relationship: "other"
+    author_endorsement: "participated"
+    note: "First proof of the full Θ(1) and exact-constant K_* > 0 lower envelope for Erdős Problem #524 via O(L²)-precision Gaussian small-ball asymptotics and Kolmogorov's 0–1 law; companion exposition in paper/erdos524_theta1.pdf."
+  - title: "Some unsolved problems"
+    authors:
+      - "Paul Erdős"
+    type: "paper"
+    location: "Magyar Tud. Akad. Mat. Kutató Int. Közl. 6 (1961), 221-254 (p. 253)"
+    relationship: "background"
+    author_endorsement: "n/a"
+    note: "Original source posing Erdős Problem #524."
+  - title: "Some properties of trigonometric series whose terms have random signs"
+    authors:
+      - "Raphaël Salem"
+      - "Antoni Zygmund"
+    type: "paper"
+    location: "Acta Math. 91 (1954), 245-301"
+    relationship: "background"
+    author_endorsement: "n/a"
+    note: "Classical upper envelope limsup M_n(t) / √(2 n log log n) = 1 a.e."
+  - title: "On a result of Salem and Zygmund concerning random polynomials"
+    authors:
+      - "Gábor Halász"
+    type: "paper"
+    location: "Studia Sci. Math. Hungar. 8 (1973), 369-377"
+    relationship: "background"
+    author_endorsement: "n/a"
+    note: "Earlier lower-envelope progress for random Littlewood polynomials on [-1, 1]."
+  - title: "On the maxima of Littlewood polynomials on [-1, 1]"
+    authors:
+      - "Brayden Letwin"
+      - "Mehtaab Sawhney"
+    id: "https://arxiv.org/abs/2604.19294"
+    type: "paper"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Proved the sharp logarithmic lower-envelope exponent -(3 π² / 4)^{1/3} (log log n)^{1/3} with sub-exponential error exp(O((log log n)^{1/9})) via an O(L^{2/3}) Gaussian small-ball bound; the present work upgrades the small-ball asymptotics to O(L²), tightening the envelope to Θ(1) and then a single deterministic constant K_* > 0."
+  - title: "Erdős Problem #524"
+    id: "https://www.erdosproblems.com/524"
+    type: "web discussion"
+    relationship: "background"
+    contributors:
+      - name: "Thomas Bloom"
+        role: "editor"
+      - name: "Paul Erdős"
+        role: "problem-proposer"
+    author_endorsement: "not-contacted"
+    note: "Problem statement entry in the Erdős Problems database."
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math.CA"
+    - "math.NT"
+  msc2020:
+    - "26C05"
+    - "60G15"
+    - "60F15"
+    - "60F20"
+    - "42A05"
+
+status:
+  scope: >
+    All nine compared theorems in Challenge.lean are proved unconditionally in Solution.lean
+    (via the 115-module dependency closure of Erdos/Problem524/Final.lean) using only Lean core
+    and canonical Mathlib, with zero sorry, zero native_decide, and only the standard axioms
+    propext, Classical.choice, and Quot.sound. The exact deterministic constant K_* > 0 in
+    erdos524_exactConstant is proved to exist and lie strictly in (0, ∞); its numerical value is
+    not evaluated explicitly.
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Human-directed multi-agent AI coding workflow"
+      tool_setup: "Lean 4.35.0 + Mathlib, lake build, Audit.lean axiom audit, and Palomar preflight workflow"
+  notes: >
+    Proof design, Lean 4 formalization, and verification packaging were carried out in a
+    human-directed AI-assisted campaign (Sigurd Høystad directing AI coding agents). Mechanical
+    verification checks full compilation, statement alignment via Comparator between Challenge.lean
+    and Solution.lean, and axiom hygiene.
+
+review:
+  status: "unchecked"
+  notes: >
+    No independent human peer review has been completed yet. Statements, compilation, Comparator
+    equivalence, and axiom dependencies were mechanically verified in Lean 4.35.0 and Palomar's
+    reusable submission preflight workflow.

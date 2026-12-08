@@ -1,6 +1,14 @@
-import Erdos.Problem524.ThetaOneDense
-import Erdos.Problem524.ThetaOneSparse
-import Erdos.Problem524.WalkLIL
+module
+
+public import Erdos.Problem524.ThetaOneDense
+public import Erdos.Problem524.ThetaOneSparse
+public import Erdos.Problem524.WalkLIL
+
+/-!
+# Erdos/Problem524/ThetaOneAssembly.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Erdos.Problem1144
 

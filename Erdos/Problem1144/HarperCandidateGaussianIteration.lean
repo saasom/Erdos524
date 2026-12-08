@@ -1,6 +1,14 @@
-import Erdos.Problem1144.HarperCandidateGaussianReplacement
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import Erdos.Problem1144.HarperCandidateGaussianReplacement
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.Prod
+
+/-!
+# Erdos/Problem1144/HarperCandidateGaussianIteration.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal

@@ -1,6 +1,14 @@
-import Erdos.Problem524.FiniteLindeberg
-import Erdos.Problem524.SmallBallInterface
-import Erdos.Problem1144.HarperCandidateGaussianMaxima
+module
+
+public import Erdos.Problem524.FiniteLindeberg
+public import Erdos.Problem524.SmallBallInterface
+public import Erdos.Problem1144.HarperCandidateGaussianMaxima
+
+/-!
+# Erdos/Problem524/GaussianProfileTail.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set Erdos.Problem1144
 open scoped NNReal
@@ -15,7 +23,7 @@ theorem product_linear_abs_tail (ν : Measure ℝ) [IsProbabilityMeasure ν]
       {g | u ≤ |∑ i, a i * g (q i)|} ≤ 2 * Real.exp (-u^2/(2*V)) := by
   let G := Measure.pi fun _ : Fin n => ν
   let X := fun i (g : Fin n → ℝ) => a i * g (q i)
-  let v := fun i => (⟨(a i) ^ 2, sq_nonneg _⟩ : ℝ≥0)
+  let v := fun i => NNReal.mk ((a i) ^ 2) (sq_nonneg _)
   have hind : iIndepFun (fun (i : Fin n) (g : Fin n → ℝ) => g i) G :=
     iIndepFun_pi (X := fun _ => id) (fun _ => aemeasurable_id)
   have hi : iIndepFun X G := (hind.precomp hq).comp (fun i x => a i*x)
@@ -24,22 +32,22 @@ theorem product_linear_abs_tail (ν : Measure ℝ) [IsProbabilityMeasure ν]
     have hp := measurePreserving_eval (fun _ : Fin n => ν) (q i)
     have hcoord := (HasSubgaussianMGF.id_map_iff hp.measurable.aemeasurable).1
       (hp.map_eq.symm ▸ hν)
-    simpa [v, X, Function.eval] using hcoord.const_mul (a i)
+    convert hcoord.const_mul (a i) using 1
+    exact (mul_one (v i)).symm
   let S := fun g => ∑ i, X i g
   have hsum : HasSubgaussianMGF S (∑ i, v i) G :=
     HasSubgaussianMGF.sum_of_iIndepFun hi (fun i _ => h i)
   have hV' : 0 ≤ V := (Finset.sum_nonneg fun _ _ => sq_nonneg _).trans hV
-  have H : HasSubgaussianMGF S ⟨V,hV'⟩ G := {
+  have H : HasSubgaussianMGF S (NNReal.mk V hV') G := {
     integrable_exp_mul := hsum.integrable_exp_mul
     mgf_le := fun t => (hsum.mgf_le t).trans (by
       apply Real.exp_le_exp.2
-      push_cast
-      dsimp [v]
       gcongr
-      exact hV) }
+      rw [← NNReal.coe_le_coe, NNReal.coe_sum]
+      simpa [v] using hV) }
   have hsub : {g | u ≤ |S g|} = {g | u ≤ S g} ∪ {g | u ≤ -S g} := by
     ext g
-    simp only [mem_setOf_eq, mem_union]
+    simp only [mem_ofPred_eq, mem_union]
     exact le_abs
   change G.real {g | u ≤ |S g|} ≤ _
   rw [hsub]

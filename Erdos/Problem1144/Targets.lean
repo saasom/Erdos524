@@ -1,5 +1,13 @@
-import Erdos.Problem1144.Statistics
-import Mathlib.Data.Real.Sqrt
+module
+
+public import Erdos.Problem1144.Statistics
+public import Mathlib.Data.Real.Sqrt
+
+/-!
+# Erdos/Problem1144/Targets.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter
 

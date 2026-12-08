@@ -1,7 +1,16 @@
-import Erdos.Problem524.GaussianRowBudget
-import Erdos.Problem524.GaussianProfileTail
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import Erdos.Problem524.GaussianRowBudget
+public import Erdos.Problem524.GaussianProfileTail
+public import Mathlib.Analysis.Calculus.FDeriv.WithLp
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Real.Pi.Bounds
+
+/-!
+# Erdos/Problem524/FiniteAnalyticMesh.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Set Finset Real WithLp Metric Matrix
 

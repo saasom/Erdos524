@@ -1,6 +1,14 @@
-import Erdos.Problem524.ContinuumComparison
-import Erdos.Problem524.GaussianEndpointPairing
-import Erdos.Problem524.LowerEnvelopeComparison
+module
+
+public import Erdos.Problem524.ContinuumComparison
+public import Erdos.Problem524.GaussianEndpointPairing
+public import Erdos.Problem524.LowerEnvelopeComparison
+
+/-!
+# Erdos/Problem524/SingleDegreeTransfer.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Set Erdos.Problem1144
 

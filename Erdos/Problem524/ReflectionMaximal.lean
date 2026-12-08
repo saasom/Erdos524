@@ -1,9 +1,17 @@
-import Mathlib.MeasureTheory.Order.Group.Lattice
-import Mathlib.MeasureTheory.Measure.Real
-import Mathlib.MeasureTheory.Measure.Map
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
-import Mathlib.Dynamics.Ergodic.MeasurePreserving
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.MeasureTheory.Order.Group.Lattice
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.MeasureTheory.Measure.Map
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+public import Mathlib.Dynamics.Ergodic.MeasurePreserving
+public import Mathlib.Tactic.Linarith
+
+/-!
+# Erdos/Problem524/ReflectionMaximal.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped Function

@@ -1,5 +1,13 @@
-import Erdos.Problem520.HarperCharacteristic
-import Erdos.Problem520.HarperCubicTail
+module
+
+public import Erdos.Problem520.HarperCharacteristic
+public import Erdos.Problem520.HarperCubicTail
+
+/-!
+# Erdos/Problem520/HarperBlockGaussian.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped BigOperators ComplexConjugate
@@ -42,7 +50,7 @@ theorem norm_prod_sub_prod_le_sum_norm_sub
         exact hg i (Finset.mem_insert_of_mem hi)
       have hprodF : ‖∏ i ∈ S, f i‖ ≤ 1 := by
         rw [Complex.norm_prod]
-        exact Finset.prod_le_one
+        exact Finset.prod_le_one₀
           (fun i hi ↦ norm_nonneg (f i)) hfS
       have htail := ih hfS hgS
       rw [Finset.prod_insert ha, Finset.prod_insert ha,

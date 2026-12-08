@@ -1,6 +1,15 @@
-import Erdos.Problem520.FreshExpansion
-import Erdos.Problem520.Doob
-import Mathlib.Probability.BorelCantelli
+module
+
+public import Erdos.Problem520.FreshExpansion
+public import Erdos.Problem520.Doob
+public import Mathlib.Probability.BorelCantelli
+public import Mathlib.Probability.ConditionalExpectation
+
+/-!
+# Erdos/Problem520/FreshDoob.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
@@ -120,7 +129,7 @@ theorem indep_freshCoordinate_freshFiltration {a b k : ℕ}
   have hcoord : Indep (coordMS q)
       (⨆ t : FreshIndex a b, ⨆ _h : t.1 ≤ k, coordMS t)
       (freshCubeLaw a b) := by
-    simpa only [iSup_singleton] using hlarge
+    simpa only [iSup_singleton, Set.mem_ofPred_eq] using hlarge
   apply indep_of_indep_of_le_right hcoord
   exact freshFiltration_le_iSup_coordinates a b k
 
@@ -374,7 +383,7 @@ theorem condExp_frozenSmoothPath_succ {a b : ℕ}
             freshCutoff_eq_self (by omega : a ≤ k + 1) hk1b,
             Pi.add_apply]
           have hr := Ψ_recurrence (spliceFresh old v) z (Nat.succ_pos k)
-          simp only [hp, if_true] at hr
+          simp only [hp, ite_true] at hr
           rw [hr]
           congr 1
           simp [q, c, freshCubeSign, spliceFresh, hqmem, ε]
@@ -438,7 +447,7 @@ theorem stronglyMeasurable_id_freshFiltration_terminal (a b : ℕ) :
     StronglyMeasurable[freshFiltration a b b] (id : FreshCube a b → FreshCube a b) := by
   have hmeas : Measurable[freshFiltration a b b]
       (id : FreshCube a b → FreshCube a b) := by
-    refine @measurable_pi_lambda (FreshCube a b) (FreshIndex a b) (fun _ ↦ Bool)
+    refine @Measurable.of_eval (FreshCube a b) (FreshIndex a b) (fun _ ↦ Bool)
       (freshFiltration a b b) (fun _ ↦ inferInstance) id (fun q ↦ ?_)
     have hqb : q.1 ≤ b := (mem_freshPrimes.mp q.2).2.2
     have hq := (Filtration.stronglyAdapted_natural
@@ -501,8 +510,8 @@ theorem frozenSmoothDoob_ae_eq_frozenSmoothPath {a b k : ℕ}
       frozenSmoothPath (a := a) (b := b) old z k := by
   have hb : frozenSmoothPath (a := a) (b := b) old z b =
       frozenSmoothTerminal (a := a) (b := b) old z := by
-    simpa only [frozenSmoothTerminal] using
-      frozenSmoothPath_of_ge_b (a := a) (b := b) old z hab le_rfl
+    unfold frozenSmoothTerminal
+    exact frozenSmoothPath_of_ge_b (a := a) (b := b) old z hab le_rfl
   have hmart := frozenSmoothPath_martingale old z hab
   unfold frozenSmoothDoob
   exact (condExp_congr_ae (ae_of_all (freshCubeLaw a b) fun v ↦
@@ -560,8 +569,8 @@ theorem frozenSmoothPath_evenMoment_le {a b : ℕ}
     hX r b hint hterminal
   have hb : frozenSmoothPath (a := a) (b := b) old z b =
       frozenSmoothTerminal (a := a) (b := b) old z := by
-    simpa only [frozenSmoothTerminal] using
-      frozenSmoothPath_of_ge_b (a := a) (b := b) old z hab le_rfl
+    unfold frozenSmoothTerminal
+    exact frozenSmoothPath_of_ge_b (a := a) (b := b) old z hab le_rfl
   simpa only [hb] using h
 
 /-- The same concrete equation (17), with its terminal moment rewritten as

@@ -1,4 +1,12 @@
-import Erdos.Problem524.DenseBlocks
+module
+
+public import Erdos.Problem524.DenseBlocks
+
+/-!
+# Erdos/Problem524/SparseBlocks.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Set Erdos.Problem1144
 open scoped ENNReal

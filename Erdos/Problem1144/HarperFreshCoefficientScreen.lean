@@ -1,5 +1,13 @@
-import Erdos.Problem1144.HarperProcess
-import Erdos.Problem1144.RademacherConcentration
+module
+
+public import Erdos.Problem1144.HarperProcess
+public import Erdos.Problem1144.RademacherConcentration
+
+/-!
+# Erdos/Problem1144/HarperFreshCoefficientScreen.lean
+-/
+
+@[expose] public section
 
 open scoped BigOperators
 

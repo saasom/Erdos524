@@ -1,5 +1,14 @@
-import Mathlib.Probability.Moments.SubGaussian
-import Erdos.Problem1144.Orthogonality
+module
+
+public import Mathlib.Probability.Independence.Integration
+public import Mathlib.Probability.Moments.SubGaussian
+public import Erdos.Problem1144.Orthogonality
+
+/-!
+# Erdos/Problem1144/RademacherConcentration.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal
@@ -54,7 +63,9 @@ to the squared weight. -/
 theorem hasSubgaussianMGF_weighted_eps (a : ℕ → ℝ) (p : ℕ) :
     HasSubgaussianMGF (fun omega : Omega => -(a p) * eps omega p)
       (⟨(a p) ^ 2, sq_nonneg (a p)⟩ : NNReal) mu := by
-  simpa using (hasSubgaussianMGF_eps p).const_mul (-(a p))
+  have h := (hasSubgaussianMGF_eps p).const_mul (-(a p))
+  have h1 := (mul_one (M := NNReal) ⟨(-(a p)) ^ 2, sq_nonneg (-(a p))⟩) ▸ h
+  simpa using h1
 
 @[simp] theorem abs_eps (omega : Omega) (p : ℕ) :
     |eps omega p| = 1 := by
@@ -74,7 +85,7 @@ theorem measurable_freshSignFlip (s : Finset ℕ) :
     Measurable (freshSignFlip s) := by
   let flipCoord : (p : ℕ) → Bool → Bool := fun p b => if p ∈ s then !b else b
   change Measurable (fun omega : Omega => fun p => flipCoord p (omega p))
-  exact measurable_pi_lambda _ fun p =>
+  exact Measurable.of_eval fun p =>
     (measurable_of_finite (flipCoord p)).comp (measurable_pi_apply p)
 
 /-- The one-coordinate Boolean flip preserves the fair coin law. -/
@@ -261,10 +272,10 @@ theorem integral_epsLinearForm_sq_eq_sum_sq
         funext omega
         rw [pow_two]]
   simp_rw [Finset.sum_mul_sum]
-  rw [integral_finset_sum]
+  rw [integral_finsetSum]
   · refine Finset.sum_congr rfl ?_
     intro p hp
-    rw [integral_finset_sum]
+    rw [integral_finsetSum]
     · calc
         ∑ q ∈ s, ∫ omega, (a p * eps omega p) * (a q * eps omega q) ∂mu
             =
@@ -288,7 +299,7 @@ theorem integral_epsLinearForm_sq_eq_sum_sq
                       exact hqp hpq.symm
                     simp [integral_eps_mul_eps, hpq, hqp]
         _ = a p ^ 2 := by
-            rw [Finset.sum_ite_eq' s p (fun _ => a p ^ 2), if_pos hp]
+            rw [Finset.sum_ite_eq' s p (fun _ => a p ^ 2), ite_eq_left hp]
     · intro q _hq
       have hint :
           Integrable
@@ -297,7 +308,7 @@ theorem integral_epsLinearForm_sq_eq_sum_sq
       simpa [mul_comm, mul_left_comm, mul_assoc] using hint
   · intro p _hp
     exact
-      integrable_finset_sum s fun q _hq => by
+      integrable_finsetSum s fun q _hq => by
         have hint :
             Integrable
               (fun omega : Omega => (a p * a q) * (eps omega p * eps omega q)) mu :=
@@ -318,7 +329,7 @@ theorem indepFun_weighted_eps_epsLinearForm_of_notMem
   have hmeas : ∀ p, Measurable (fun omega : Omega => a p * eps omega p) := by
     intro p
     exact (measurable_eps p).const_mul (a p)
-  have h := hindep.indepFun_finset_sum_of_notMem hmeas hi
+  have h := hindep.indepFun_finsetSum_of_notMem hmeas hi
   convert h.symm using 1
   ext omega
   simp [epsLinearForm]
@@ -487,7 +498,8 @@ equal to the squared weight. -/
 theorem hasSubgaussianMGF_pos_weighted_eps (a : ℕ → ℝ) (p : ℕ) :
     HasSubgaussianMGF (fun omega : Omega => a p * eps omega p)
       (⟨(a p) ^ 2, sq_nonneg (a p)⟩ : NNReal) mu := by
-  simpa using (hasSubgaussianMGF_eps p).const_mul (a p)
+  have h := (hasSubgaussianMGF_eps p).const_mul (a p)
+  exact (mul_one (M := NNReal) ⟨(a p) ^ 2, sq_nonneg (a p)⟩) ▸ h
 
 /-- Finite weighted Rademacher linear forms are sub-Gaussian with variance
 proxy `sum a_p^2`. -/
@@ -517,7 +529,7 @@ theorem measure_epsLinearForm_ge_le
     ProbabilityTheory.HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun
       (μ := mu)
       (X := fun p (omega : Omega) => a p * eps omega p)
-      (c := fun p => (⟨(a p) ^ 2, sq_nonneg (a p)⟩ : NNReal))
+      (c := fun p => NNReal.mk ((a p) ^ 2) (sq_nonneg (a p)))
       (s := s)
       (h_indep := by
         simpa [Function.comp_def] using
@@ -539,7 +551,7 @@ theorem measure_weighted_eps_neg_sum_ge_le
   have h :=
     ProbabilityTheory.HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun
       (μ := mu) (X := fun p (omega : Omega) => -(a p) * eps omega p)
-      (c := fun p => (⟨(a p) ^ 2, sq_nonneg (a p)⟩ : NNReal))
+      (c := fun p => NNReal.mk ((a p) ^ 2) (sq_nonneg (a p)))
       (s := s)
       (h_indep := by
         simpa [Function.comp_def] using
@@ -820,7 +832,9 @@ theorem smallProduct_two_log_le_sub_inv {r : ℝ} (hr : 1 ≤ r) :
               (1 + (x ^ 2)⁻¹ - 2 * x⁻¹) x := by
           convert (((hasDerivAt_id x).sub (hasDerivAt_inv hx_ne)).sub
             ((Real.hasDerivAt_log hx_ne).const_mul 2)) using 1
-          all_goals ring_nf
+          · ext t
+            simp [Pi.sub_apply]
+          · ring
         exact hhas.deriv
       rw [hderiv]
       have hx_pos : 0 < x := by linarith

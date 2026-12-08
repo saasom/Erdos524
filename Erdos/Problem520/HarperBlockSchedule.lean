@@ -1,5 +1,13 @@
-import Erdos.Problem520.HarperPrimeBlocks
-import Erdos.Problem520.HarperTiltedBounds
+module
+
+public import Erdos.Problem520.HarperPrimeBlocks
+public import Erdos.Problem520.HarperTiltedBounds
+
+/-!
+# Erdos/Problem520/HarperBlockSchedule.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped BigOperators

@@ -1,7 +1,16 @@
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Erdos.Problem524.LaplaceGram
+module
+
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Erdos.Problem524.LaplaceGram
+
+/-!
+# Erdos/Problem524/ThetaOneAudit.lean
+-/
+
+@[expose] public section
 
 namespace Erdos.Problem524
 

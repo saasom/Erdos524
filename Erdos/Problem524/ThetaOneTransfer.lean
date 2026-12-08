@@ -1,5 +1,13 @@
-import Erdos.Problem524.SingleDegreeTransfer
-import Erdos.Problem524.ThetaOneInterface
+module
+
+public import Erdos.Problem524.SingleDegreeTransfer
+public import Erdos.Problem524.ThetaOneInterface
+
+/-!
+# Erdos/Problem524/ThetaOneTransfer.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Erdos.Problem1144
 

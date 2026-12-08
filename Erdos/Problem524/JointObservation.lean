@@ -1,5 +1,13 @@
-import Erdos.Problem524.CubeCollision
-import Erdos.Problem524.MixedGramDet
+module
+
+public import Erdos.Problem524.CubeCollision
+public import Erdos.Problem524.MixedGramDet
+
+/-!
+# Erdos/Problem524/JointObservation.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Real Matrix Finset
 
@@ -16,15 +24,20 @@ theorem joint_observation_cost {n m d : ℕ}
     1 ≤ 4 * (3 * sqrt (2 * π * exp 1)) ^ (m + d) * sqrt (D * U ^ d) *
       (gaussianCoeffs n).real T := by
   let e : Fin m ⊕ Fin d ≃ Fin (m + d) := finSumFinEquiv
-  let Z : Matrix (Fin (m + d)) (Fin n) ℝ := fun i => Sum.elim A S (e.symm i)
+  let Z : Matrix (Fin (m + d)) (Fin n) ℝ :=
+    fun i => Sum.elim (fun r => A r) (fun r => S r) (e.symm i)
   let P := 1 + Z * Zᴴ
   let Q := P.submatrix e e
   have hpd : P.PosDef := PosDef.one.add_posSemidef (posSemidef_self_mul_conjTranspose Z)
   have hblock : Q.toBlocks₁₁ = 1 + A * Aᴴ := by
     ext i j
-    simp [Q, P, Z, toBlocks₁₁, Matrix.one_apply, mul_apply]
+    simp only [Q, P, toBlocks₁₁, submatrix_apply, of_apply, Matrix.add_apply, Matrix.one_apply,
+      mul_apply, conjTranspose_apply, star_trivial]
+    simp [Z]
   have hdiag (j : Fin d) : Q (.inr j) (.inr j) = 1 + ∑ i, S j i ^ 2 := by
-    simp [Q, P, Z, mul_apply, sq]
+    simp only [Q, P, submatrix_apply, Matrix.add_apply, Matrix.one_apply_eq,
+      mul_apply, conjTranspose_apply, star_trivial]
+    simp [Z, sq]
   have hdet := det_mixed_observations (hpd.submatrix e.injective)
     (fun j => (hdiag j).trans_le (hU j))
   have hpow : 0 ≤ U ^ d := by

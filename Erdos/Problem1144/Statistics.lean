@@ -1,5 +1,13 @@
-import Erdos.Problem1144.Model
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import Erdos.Problem1144.Model
+public import Mathlib.Order.Filter.AtTopBot.Basic
+
+/-!
+# Erdos/Problem1144/Statistics.lean
+-/
+
+@[expose] public section
 
 open scoped BigOperators
 

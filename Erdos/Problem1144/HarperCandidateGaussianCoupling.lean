@@ -1,6 +1,15 @@
-import Erdos.Problem1144.HarperCandidateGaussianComparison
-import Erdos.Problem1144.HarperCandidateCovariance
-import Mathlib.MeasureTheory.Function.L2Space
+module
+
+public import Erdos.Problem1144.HarperCandidateGaussianComparison
+public import Erdos.Problem1144.HarperCandidateCovariance
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Probability.Distributions.Gaussian.Fernique
+
+/-!
+# Erdos/Problem1144/HarperCandidateGaussianCoupling.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set Matrix WithLp
 open scoped BigOperators RealInnerProductSpace
@@ -103,7 +112,10 @@ theorem candidate_gaussian_gram_difference_secondMoment
       (candidateWeightedGram ν f (fun _ => 1))) = ∫ v, (f i v - f j v) ^ 2 ∂ν := by
   have hA : (candidateWeightedGram ν f (fun _ => 1)).PosSemidef :=
     candidateWeightedGram_posSemidef ν f (fun _ => 1)
-      (fun i j => by simpa only [one_mul] using (hf i).integrable_mul (hf j))
+      (fun i j => by
+        convert (hf i).integrable_mul (hf j) using 1
+        funext v
+        simp [Pi.mul_apply])
       (ae_of_all _ fun _ => Or.inl zero_le_one)
   rw [candidate_gaussian_coordinate_difference_secondMoment hA]
   simp only [candidateWeightedGram, one_mul]
@@ -137,7 +149,10 @@ theorem candidate_gaussian_gram_coupling_failure_le
     | inr i => exact hg i
   let A := candidateWeightedGram ν F (fun _ => 1)
   have hA : A.PosSemidef := candidateWeightedGram_posSemidef ν F (fun _ => 1)
-    (fun i j => by simpa only [one_mul] using (hF i).integrable_mul (hF j))
+    (fun i j => by
+      convert (hF i).integrable_mul (hF j) using 1
+      funext v
+      simp [Pi.mul_apply])
     (ae_of_all _ fun _ => Or.inl zero_le_one)
   let Γ := multivariateGaussian (0 : EuclideanSpace ℝ (ι ⊕ ι)) A
   change Γ.real {x | ∃ i, ε ≤ |x (Sum.inl i) - x (Sum.inr i)|} ≤ _
@@ -157,7 +172,7 @@ theorem candidate_gaussian_gram_coupling_failure_le
       have hevent : {x : EuclideanSpace ℝ (ι ⊕ ι) | ε ^ 2 ≤ (x (Sum.inl i) - x (Sum.inr i)) ^ 2} =
           {x | ε ≤ |x (Sum.inl i) - x (Sum.inr i)|} := by
         ext x
-        simpa only [Set.mem_setOf_eq, sq_abs] using
+        simpa only [Set.mem_ofPred_eq, sq_abs] using
           (sq_le_sq₀ hε.le (abs_nonneg (x (Sum.inl i) - x (Sum.inr i))))
       rw [hevent] at hm
       have he := candidate_gaussian_gram_difference_secondMoment ν F hF (Sum.inl i) (Sum.inr i)
@@ -187,7 +202,10 @@ theorem candidate_gaussian_gram_selected_crossing_le
     | inr i => exact hg i
   let A := candidateWeightedGram ν F (fun _ => 1)
   have hA : A.PosSemidef := candidateWeightedGram_posSemidef ν F (fun _ => 1)
-    (fun i j => by simpa only [one_mul] using (hF i).integrable_mul (hF j))
+    (fun i j => by
+      convert (hF i).integrable_mul (hF j) using 1
+      funext v
+      simp [Pi.mul_apply])
     (ae_of_all _ fun _ => Or.inl zero_le_one)
   let Γ := multivariateGaussian (0 : EuclideanSpace ℝ (ι ⊕ ι)) A
   have hmeas (c : ℝ) : MeasurableSet {x : EuclideanSpace ℝ ι | ∃ i ∈ J, c < |x i|} := by

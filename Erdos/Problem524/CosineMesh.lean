@@ -1,9 +1,17 @@
-import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Analysis.Complex.AbsMax
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Complex.AbsMax
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Tactic
+
+/-!
+# Erdos/Problem524/CosineMesh.lean
+-/
+
+@[expose] public section
 
 open Complex Finset Set Metric
 open scoped Real

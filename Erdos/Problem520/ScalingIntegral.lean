@@ -1,5 +1,13 @@
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.Tactic
+module
+
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.Tactic
+
+/-!
+# Erdos/Problem520/ScalingIntegral.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Set
 

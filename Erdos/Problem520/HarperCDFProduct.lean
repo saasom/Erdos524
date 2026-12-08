@@ -1,4 +1,12 @@
-import Erdos.Problem520.HarperEsseen
+module
+
+public import Erdos.Problem520.HarperEsseen
+
+/-!
+# Erdos/Problem520/HarperCDFProduct.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory Set
 open scoped BigOperators
@@ -22,8 +30,11 @@ theorem measureReal_Ioc_eq_cdf_sub
     (rho : Measure ℝ) [IsProbabilityMeasure rho]
     {a b : ℝ} (hab : a ≤ b) :
     rho.real (Ioc a b) = cdf rho b - cdf rho a := by
-  rw [← Set.Iic_diff_Iic,
-    measureReal_diff (Set.Iic_subset_Iic.mpr hab) measurableSet_Iic,
+  have hIoc : Ioc a b = Iic b \ Iic a := by
+    ext x
+    simp [and_comm]
+  rw [hIoc,
+    measureReal_sdiff (Set.Iic_subset_Iic.mpr hab) measurableSet_Iic,
     cdf_eq_real, cdf_eq_real]
 
 /-- A Kolmogorov bound `d` gives a `2d` bound on every half-open interval. -/

@@ -1,4 +1,6 @@
-import Erdos.Problem524.Final
+module
+
+public import Erdos.Problem524.Final
 
 #print axioms Erdos.Problem524.cauchyDetUpper
 #print axioms Erdos.Problem524.finiteGaussSmallBallThetaOne

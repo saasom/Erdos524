@@ -1,6 +1,14 @@
-import Erdos.Problem524.FiniteUpperSmallBall
-import Erdos.Problem524.PrincipalMinorDet
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Erdos.Problem524.FiniteUpperSmallBall
+public import Erdos.Problem524.PrincipalMinorDet
+public import Mathlib.Analysis.Matrix.Order
+
+/-!
+# Erdos/Problem524/FiniteMeshCovariance.lean
+-/
+
+@[expose] public section
 
 open Matrix Real Finset
 open scoped MatrixOrder
@@ -13,6 +21,7 @@ theorem cauchyMatrix_psd {m : ℕ} (t : Fin m → ℝ) : (cauchyMatrix t).PosSem
   have h := laplace_grid_gram a ha m
   let A : Matrix (Fin m) (Fin m) ℝ := fun i j => laplaceMode a j (a i)
   have hA : A * Aᴴ = cauchyMatrix t := by
+    rw [Matrix.conjTranspose_eq_transpose_of_trivial]
     unfold cauchyMatrix
     simpa [A, a] using h
   rw [← hA]
@@ -52,11 +61,11 @@ theorem finite_longMesh_det_le {n m : ℕ} (hn : 0 < n) (t : Fin m → ℝ)
       simp [tail, D, W, cauchyMatrix, mul_diagonal, diagonal_mul, exp_add, neg_add_rev]
       ring
     have hc : C i j = (v * L) * ((1 - exp (-(s i + s j))) / (s i + s j)) := by
-      simp only [C, smul_apply, sub_apply, smul_eq_mul, ht]
+      simp only [C, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul, ht]
       dsimp [W, cauchyMatrix, s]
       rw [← mul_add]
       field_simp
-    rw [sub_apply, hc]
+    rw [Matrix.sub_apply, hc]
     change |v * L * _ - v * L * _| ≤ _
     rw [← mul_sub, abs_mul, abs_of_nonneg (mul_nonneg hv hL.le)]
     simpa only [mul_one_div] using mul_le_mul_of_nonneg_left

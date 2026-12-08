@@ -1,5 +1,13 @@
-import Erdos.Problem524.ThetaOneTransfer
-import Erdos.Problem524.SparseBlocks
+module
+
+public import Erdos.Problem524.ThetaOneTransfer
+public import Erdos.Problem524.SparseBlocks
+
+/-!
+# Erdos/Problem524/ThetaOneDense.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Erdos.Problem1144
 open scoped ENNReal

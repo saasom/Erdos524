@@ -120,8 +120,11 @@ Brownian motion:
 
 ## Reproduce the build and trust audit
 
-The project pins Lean and Mathlib to `v4.30.0-rc2`; `lake-manifest.json` records
-all resolved package commits. With Git, Elan, and Python 3 installed, run:
+The project pins Lean and Mathlib to `v4.35.0` (Mathlib commit
+`56a005855ea17e0b0958f73ec801ae140b0a1679`), uses Lean 4 `module` mode across all
+source files, and includes `Challenge.lean`, `Solution.lean`, `comparator.json`,
+and `formalization.yaml` for Palomar registry verification; `lake-manifest.json`
+records all resolved package commits. With Git, Elan, and Python 3 installed, run:
 
 ```sh
 sha256sum --check verification/source-snapshot.sha256
@@ -143,10 +146,10 @@ See [REQUIREMENTS.md](REQUIREMENTS.md) and the [verification record](verificatio
 
 ## Sources, attribution, and citation
 
-This release packages **118 local Lean files** (`Audit.lean`, `Erdos.lean`,
-`Erdos/Problem524.lean`, and the 115-module minimal dependency closure of
-`Erdos.Problem524.Final`: 27,076 lines), with zero third-party Lean ports,
-zero prime number theorem modules, and zero sieve modules.
+This release packages **120 local Lean module files** (`Challenge.lean`,
+`Solution.lean`, `Audit.lean`, `Erdos.lean`, `Erdos/Problem524.lean`, and the
+115-module minimal dependency closure of `Erdos.Problem524.Final`), with zero
+third-party Lean ports, zero prime number theorem modules, and zero sieve modules.
 Module hashes are recorded in [verification/source-snapshot.sha256](verification/source-snapshot.sha256).
 
 The proof reuses a small probability subset from [Erdős #520](https://github.com/saasom/Erdos520)

@@ -1,5 +1,13 @@
-import Erdos.Problem1144.HarperCandidateCylinderScreen
-import Erdos.Problem1144.HarperCandidateLogProcess
+module
+
+public import Erdos.Problem1144.HarperCandidateCylinderScreen
+public import Erdos.Problem1144.HarperCandidateLogProcess
+
+/-!
+# Erdos/Problem1144/HarperCandidateLogScreen.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators

@@ -1,5 +1,13 @@
-import Mathlib.Data.Real.Sqrt
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Real.Sqrt
+public import Mathlib.Tactic
+
+/-!
+# Erdos/Problem524/SmallBallSqrtSum.lean
+-/
+
+@[expose] public section
 
 namespace Erdos.Problem524
 

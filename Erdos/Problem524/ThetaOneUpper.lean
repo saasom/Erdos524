@@ -1,5 +1,13 @@
-import Erdos.Problem524.CauchyPotentialWitness
-import Erdos.Problem524.FiniteUpperSmallBall
+module
+
+public import Erdos.Problem524.CauchyPotentialWitness
+public import Erdos.Problem524.FiniteUpperSmallBall
+
+/-!
+# Erdos/Problem524/ThetaOneUpper.lean
+-/
+
+@[expose] public section
 
 namespace Erdos.Problem524
 

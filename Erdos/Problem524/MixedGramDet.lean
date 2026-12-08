@@ -1,4 +1,12 @@
-import Erdos.Problem524.FiniteMeshCovariance
+module
+
+public import Erdos.Problem524.FiniteMeshCovariance
+
+/-!
+# Erdos/Problem524/MixedGramDet.lean
+-/
+
+@[expose] public section
 
 open Matrix Finset
 
@@ -18,7 +26,7 @@ theorem det_le_diagonal_blocks {I J : Type*} [Fintype I] [Fintype J] [DecidableE
     ext i j
     exact congrFun (congrFun h.1 (Sum.inr i)) (Sum.inl j)
   have he : fromBlocks A B Bᴴ D = M := by rw [hba]; exact fromBlocks_toBlocks M
-  letI := ha.isUnit.invertible
+  let _ := ha.isUnit.invertible
   have hp := (PosDef.fromBlocks₁₁ B D ha).mp (he ▸ h.posSemidef)
   have hb := ha.posSemidef.inv.conjTranspose_mul_mul_same B
   rw [← he, det_fromBlocks₁₁, invOf_eq_nonsing_inv]
@@ -60,7 +68,7 @@ theorem det_mixed_observations {I : Type*} [Fintype I] [DecidableEq I] {d : ℕ}
   apply (det_le_diagonal_blocks h).trans
   apply mul_le_mul_of_nonneg_left _ (h.submatrix Sum.inl_injective).det_pos.le
   apply (posDef_det_le_prod_diag _ (h.submatrix Sum.inr_injective)).trans
-  simpa using prod_le_prod (s := univ) (fun i _ => h.posSemidef.diag_nonneg (i := .inr i))
+  simpa using prod_le_prod₀ (s := univ) (fun i _ => h.posSemidef.diag_nonneg (i := .inr i))
     (fun i _ => ha i)
 
 end Erdos.Problem524

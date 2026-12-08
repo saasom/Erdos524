@@ -1,5 +1,13 @@
-import Mathlib.Probability.Independence.ZeroOne
-import Mathlib.Probability.Martingale.BorelCantelli
+module
+
+public import Mathlib.Probability.Independence.ZeroOne
+public import Mathlib.Probability.Martingale.BorelCantelli
+
+/-!
+# Erdos/Problem1144/PositiveProbabilityLimsup.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter
 open scoped ENNReal
@@ -45,7 +53,7 @@ theorem measure_limsup_atTop_ge_of_uniform_lower
     ⟨0, measure_ne_top μ (U 0)⟩
   have hinter : c ≤ μ (⋂ n, U n) :=
     ge_of_tendsto htendsto (Eventually.of_forall hUlower)
-  simpa only [limsup_eq_iInf_iSup_of_nat, U] using hinter
+  simpa only [limsup_eq_iInf_iSup_of_nat, Set.iInf_eq_iInter, Set.iSup_eq_iUnion, U] using hinter
 
 /-- A zero-one law turns the preceding positive lower bound into full
 measure. -/

@@ -1,8 +1,16 @@
-import Erdos.Problem520.BonamiModel
-import Erdos.Problem520.Doob
-import Erdos.Problem520.MinkowskiIntegral
-import Erdos.Problem520.ScalingIntegral
-import Erdos.Problem520.ThinEuler
+module
+
+public import Erdos.Problem520.BonamiModel
+public import Erdos.Problem520.Doob
+public import Erdos.Problem520.MinkowskiIntegral
+public import Erdos.Problem520.ScalingIntegral
+public import Erdos.Problem520.ThinEuler
+
+/-!
+# Erdos/Problem520/ThinMomentAssembly.lean
+-/
+
+@[expose] public section
 
 open Finset MeasureTheory Set
 open scoped BigOperators

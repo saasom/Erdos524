@@ -1,6 +1,14 @@
-import Erdos.Problem1144.Statistics
-import Mathlib.Algebra.BigOperators.Ring.Nat
-import Mathlib.MeasureTheory.Integral.Pi
+module
+
+public import Erdos.Problem1144.Statistics
+public import Mathlib.Algebra.BigOperators.Ring.Nat
+public import Mathlib.MeasureTheory.Integral.Pi
+
+/-!
+# Erdos/Problem1144/Orthogonality.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators

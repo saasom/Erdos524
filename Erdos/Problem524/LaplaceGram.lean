@@ -1,6 +1,14 @@
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.Data.Real.Sqrt
-import Mathlib.Tactic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic
+
+/-!
+# Erdos/Problem524/LaplaceGram.lean
+-/
+
+@[expose] public section
 
 namespace Erdos.Problem524
 
@@ -40,8 +48,10 @@ also when two nodes coincide. -/
 theorem laplace_grid_gram (a : ℕ → ℝ) (ha : ∀ i, 0 < a i) (n : ℕ) :
     let C : Matrix (Fin n) (Fin n) ℝ := fun i j => laplaceMode a j (a i)
     C * C.transpose = (fun i j => 1 / (a i + a j) : Matrix (Fin n) (Fin n) ℝ) := by
+  intro C
   ext i j
-  simpa [Matrix.mul_apply, ← Fin.sum_univ_eq_sum_range, laplaceResidual_at_node a i.isLt]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply]
+  simpa [C, ← Fin.sum_univ_eq_sum_range, laplaceResidual_at_node a i.isLt]
     using laplace_kernel_expansion a ha n (ha i) (ha j)
 
 /-- Exact Cauchy determinant in product-of-pivots form. -/
@@ -54,6 +64,6 @@ theorem laplace_grid_det (a : ℕ → ℝ) (ha : ∀ i, 0 < a i) (n : ℕ) :
     simp [C, laplaceMode, laplaceResidual_at_node a (show i.val < j.val from hij)]
   rw [← laplace_grid_gram a ha n]
   change (C * C.transpose).det = _
-  rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_of_lowerTriangular C h, sq]
+  rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_of_isLowerTriangular C h, sq]
 
 end Erdos.Problem524

@@ -1,6 +1,14 @@
-import Erdos.Problem1144.HarperProcess
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import Erdos.Problem1144.HarperProcess
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.Analysis.SpecialFunctions.Exp
+
+/-!
+# Erdos/Problem1144/HarperCandidateLogProcess.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Set
 

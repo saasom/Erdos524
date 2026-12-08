@@ -1,6 +1,14 @@
-import Erdos.Problem524.ThetaOneTransfer
-import Erdos.Problem524.SparseBlocks
-import Erdos.Problem524.LowerEnvelopeBorelCantelli
+module
+
+public import Erdos.Problem524.ThetaOneTransfer
+public import Erdos.Problem524.SparseBlocks
+public import Erdos.Problem524.LowerEnvelopeBorelCantelli
+
+/-!
+# Erdos/Problem524/ThetaOneSparse.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Erdos.Problem1144
 open scoped ENNReal

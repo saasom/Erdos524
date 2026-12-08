@@ -1,5 +1,13 @@
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Erdos.Problem524.Basic
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Erdos.Problem524.Basic
+
+/-!
+# Erdos/Problem524/SmallBallInterface.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators

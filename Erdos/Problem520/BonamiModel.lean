@@ -1,6 +1,14 @@
-import Erdos.Problem520.Bonami
-import Erdos.Problem520.FreshExpansion
-import Mathlib.Probability.UniformOn
+module
+
+public import Erdos.Problem520.Bonami
+public import Erdos.Problem520.FreshExpansion
+public import Mathlib.Probability.UniformOn
+
+/-!
+# Erdos/Problem520/BonamiModel.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal
@@ -160,20 +168,23 @@ lemma sum_finset_subtype_eq_sum_powerset {α M : Type*} [AddCommMonoid M]
     (∑ A : Finset P, F (A.map (Function.Embedding.subtype _))) =
       ∑ A ∈ P.powerset, F A := by
   classical
-  let e := Equiv.finsetSubtypeComm (fun x : α => x ∈ P)
-  calc
-    (∑ A : Finset P, F (A.map (Function.Embedding.subtype _))) =
-        ∑ A : {A : Finset α // ∀ x ∈ A, x ∈ P}, F A := by
-          exact e.sum_comp (fun A => F A)
-    _ = ∑ A ∈ P.powerset, F A := by
-      symm
-      exact Finset.sum_subtype P.powerset (fun A => by
-        rw [Finset.mem_powerset]
-        constructor
-        · intro h x hx
-          exact h hx
-        · intro h x hx
-          exact h x hx) F
+  refine Finset.sum_bij (fun A _ => A.map (Function.Embedding.subtype _)) ?_ ?_ ?_ ?_
+  · intro A _
+    rw [Finset.mem_powerset]
+    intro x hx
+    rcases Finset.mem_map.mp hx with ⟨⟨y, hy⟩, _, rfl⟩
+    exact hy
+  · intro A _ B _ h
+    exact Finset.map_injective _ h
+  · intro B hB
+    refine ⟨Finset.univ.filter (fun x : P => x.1 ∈ B), Finset.mem_univ _, ?_⟩
+    ext x
+    simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and,
+      Function.Embedding.subtype_apply]
+    exact ⟨fun ⟨y, hy, hxy⟩ => hxy ▸ hy,
+      fun hx => ⟨⟨x, Finset.mem_powerset.mp hB hx⟩, hx, rfl⟩⟩
+  · intro _ _
+    rfl
 
 /-- Character of an ambient subset, evaluated on signs indexed by `P`.
 Outside `P` it is defined to be trivial; only subsets in `P.powerset` are
@@ -262,7 +273,10 @@ theorem freshFiberExpansion_bonami (r : ℕ) (hr : 1 ≤ r)
       ∑ A ∈ (freshPrimes a b).powerset,
         ((2 * r - 1 : ℕ) : ℝ) ^ A.card *
           freshCoefficient old z a A ^ 2 := by
-  simpa only [freshFiberExpansion, powersetWalshEnergy] using
+  have h : freshFiberExpansion old z a b =
+      powersetWalshEval (freshPrimes a b) (freshCoefficient old z a) := rfl
+  rw [h]
+  simpa only [powersetWalshEnergy] using
     powerset_bonami r hr (freshPrimes a b) (freshCoefficient old z a)
 
 /-- Integration against a finite product of fair coins is normalized finite
@@ -322,7 +336,7 @@ lemma finsetFiberCharacter_restrict {P S : Finset ℕ} (hS : S ⊆ P)
   unfold finsetFiberCharacter freshCharacter
   apply Finset.prod_congr rfl
   intro p hp
-  rw [dif_pos (hS hp)]
+  rw [dite_eq_left (hS hp)]
   rfl
 
 /-- Restricting a global sign configuration to the fresh block evaluates the

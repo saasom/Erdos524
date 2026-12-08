@@ -1,5 +1,13 @@
-import Erdos.Problem1144.HarperCandidateGaussianCoupling
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+module
+
+public import Erdos.Problem1144.HarperCandidateGaussianCoupling
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+
+/-!
+# Erdos/Problem1144/HarperCandidateGaussianLinear.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix WithLp
 open scoped BigOperators RealInnerProductSpace
@@ -95,9 +103,10 @@ theorem candidate_gaussian_bin_gram_eq
     let c : Matrix ι (Sigma P) ℝ := fun i q => b i q.1 * Real.sqrt (w q.1 q.2)
     let d : Matrix ι B ℝ := fun i j => b i j * Real.sqrt (∑ p, w j p)
     c * cᴴ = d * dᴴ := by
-  dsimp only
+  intro c d
   ext i k
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, star_trivial, Fintype.sum_sigma]
+  dsimp only [c, d]
   apply Finset.sum_congr rfl
   intro j _
   have hmass : 0 ≤ ∑ p, w j p := Finset.sum_nonneg fun p _ => hw j p

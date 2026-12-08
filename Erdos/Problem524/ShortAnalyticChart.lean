@@ -1,5 +1,13 @@
-import Erdos.Problem524.GaussianRowBudget
-import Erdos.Problem524.SmallBallInterface
+module
+
+public import Erdos.Problem524.GaussianRowBudget
+public import Erdos.Problem524.SmallBallInterface
+
+/-!
+# Erdos/Problem524/ShortAnalyticChart.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix Set Real Finset Filter
 open scoped Topology ENNReal

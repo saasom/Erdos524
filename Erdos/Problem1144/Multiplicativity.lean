@@ -1,4 +1,12 @@
-import Erdos.Problem1144.Orthogonality
+module
+
+public import Erdos.Problem1144.Orthogonality
+
+/-!
+# Erdos/Problem1144/Multiplicativity.lean
+-/
+
+@[expose] public section
 
 open scoped BigOperators
 

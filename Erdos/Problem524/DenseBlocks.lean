@@ -1,6 +1,14 @@
-import Erdos.Problem524.MaximalIncrements
-import Erdos.Problem524.SingleDegreeTransfer
-import Mathlib.Analysis.PSeries
+module
+
+public import Erdos.Problem524.MaximalIncrements
+public import Erdos.Problem524.SingleDegreeTransfer
+public import Mathlib.Analysis.PSeries
+
+/-!
+# Erdos/Problem524/DenseBlocks.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Erdos.Problem1144
 open scoped ENNReal

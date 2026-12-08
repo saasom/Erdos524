@@ -1,6 +1,14 @@
-import Erdos.Problem1144.HarperCandidateGaussianLinear
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import Erdos.Problem1144.HarperCandidateGaussianLinear
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.Analysis.Matrix.PosDef
+
+/-!
+# Erdos/Problem524/FiniteSmallBall.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix Set Finset
 open scoped BigOperators

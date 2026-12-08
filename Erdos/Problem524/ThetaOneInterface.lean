@@ -1,5 +1,13 @@
-import Erdos.Problem524.SmallBallInterface
-import Erdos.Problem524.ThetaOneAudit
+module
+
+public import Erdos.Problem524.SmallBallInterface
+public import Erdos.Problem524.ThetaOneAudit
+
+/-!
+# Erdos/Problem524/ThetaOneInterface.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators

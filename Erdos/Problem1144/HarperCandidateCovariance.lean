@@ -1,6 +1,14 @@
-import Erdos.Problem1144.HarperCandidateLogScreen
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+module
+
+public import Erdos.Problem1144.HarperCandidateLogScreen
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+
+/-!
+# Erdos/Problem1144/HarperCandidateCovariance.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped BigOperators
@@ -34,14 +42,14 @@ theorem candidateWeightedGram_quadratic
   have hinner (i : ι) :
       (∫ v, ∑ j, x i * (w v * f i v * f j v) * x j ∂μ) =
         ∑ j, x i * (∫ v, w v * f i v * f j v ∂μ) * x j := by
-    rw [integral_finset_sum Finset.univ
+    rw [integral_finsetSum Finset.univ
       (fun j _ => ((hi i j).const_mul (x i)).mul_const (x j))]
     simp only [integral_mul_const, integral_const_mul]
-  rw [heq, integral_finset_sum]
+  rw [heq, integral_finsetSum]
   · simp_rw [hinner]
     simp [candidateWeightedGram, dotProduct, Matrix.mulVec, Finset.mul_sum, mul_assoc]
   · intro i _
-    exact integrable_finset_sum _ fun j _ => ((hi i j).const_mul _).mul_const _
+    exact integrable_finsetSum _ fun j _ => ((hi i j).const_mul _).mul_const _
 
 /-- A nonnegative scalar weight on the active feature support gives a positive
 semidefinite Gram matrix. No probabilistic comparison is assumed. -/
@@ -51,7 +59,7 @@ theorem candidateWeightedGram_posSemidef
     (hi : ∀ i j, Integrable (fun v => w v * f i v * f j v) μ)
     (hw : ∀ᵐ v ∂μ, 0 ≤ w v ∨ ∀ i, f i v = 0) :
     (candidateWeightedGram μ f w).PosSemidef := by
-  letI := Fintype.ofFinite ι
+  let _ := Fintype.ofFinite ι
   apply Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
   · apply Matrix.IsHermitian.ext
     intro i j
@@ -87,7 +95,10 @@ theorem candidateWeightedGram_sub_posSemidef
   rw [heq]
   apply candidateWeightedGram_posSemidef
   · intro i j
-    simpa only [sub_mul] using (hi₁ i j).sub (hi₀ i j)
+    convert (hi₁ i j).sub (hi₀ i j) using 1
+    funext v
+    simp only [Pi.sub_apply]
+    ring
   · filter_upwards [hw] with v hv
     exact hv.imp sub_nonneg.mpr id
 

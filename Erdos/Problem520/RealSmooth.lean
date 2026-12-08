@@ -1,7 +1,15 @@
-import Erdos.Problem520.ScalingIntegral
-import Erdos.Problem520.SmoothMartingale
-import Mathlib.Algebra.Order.Floor.Semifield
-import Mathlib.MeasureTheory.Function.Floor
+module
+
+public import Erdos.Problem520.ScalingIntegral
+public import Erdos.Problem520.SmoothMartingale
+public import Mathlib.Algebra.Order.Floor.Semifield
+public import Mathlib.MeasureTheory.Function.Floor
+
+/-!
+# Erdos/Problem520/RealSmooth.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped BigOperators
@@ -61,8 +69,10 @@ theorem measurable_ΨReal_joint (y : ℕ) :
     intro n
     exact ((stronglyMeasurable_Ψ_filtration n y).mono
       (εFiltration.le y)).measurable
-  exact hNat.comp
-    ((Nat.measurable_floor.comp measurable_fst).prodMk measurable_snd)
+  have hmap : Measurable fun x : ℝ × Omega => (⌊x.1⌋₊, x.2) :=
+    (Nat.measurable_floor.comp measurable_fst).prodMk measurable_snd
+  have h := hNat.comp hmap
+  exact h
 
 /-- Equation (21) for the real-cutoff smooth energy. -/
 theorem integral_ΨReal_div_mul_inv_sq_Ioi

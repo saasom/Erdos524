@@ -1,5 +1,13 @@
-import Erdos.Problem524.Basic
-import Erdos.Problem524.BinaryDigits
+module
+
+public import Erdos.Problem524.Basic
+public import Erdos.Problem524.BinaryDigits
+
+/-!
+# Erdos/Problem524/UpperEnvelope.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Erdos.Problem1144
 

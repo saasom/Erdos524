@@ -1,5 +1,13 @@
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Erdos.Problem520.HarperBlockGaussian
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Erdos.Problem520.HarperBlockGaussian
+
+/-!
+# Erdos/Problem520/HarperGaussianBarrier.lean
+-/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal
@@ -43,14 +51,16 @@ theorem hasDerivAt_standardGaussianKernel (x : ℝ) :
       (-x * standardGaussianKernel x) x := by
   unfold standardGaussianKernel
   have hinner : HasDerivAt (fun z : ℝ ↦ -(1 / 2 : ℝ) * z ^ 2) (-x) x := by
-    convert (((hasDerivAt_id x).pow 2).const_mul (-(1 / 2 : ℝ))) using 1 <;>
-      simp only [id_eq] <;> ring
-  convert (Real.hasDerivAt_exp _).comp x hinner using 1 <;> ring
+    convert (((hasDerivAt_id' x).pow 2).const_mul (-(1 / 2 : ℝ))) using 1
+    norm_num
+    ring
+  convert hinner.exp using 1
+  ring
 
 theorem integrable_standardGaussianKernel :
     Integrable standardGaussianKernel := by
-  simpa only [standardGaussianKernel] using
-    (integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2))
+  unfold standardGaussianKernel
+  exact integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2)
 
 theorem integrable_id_mul_standardGaussianKernel :
     Integrable (fun x : ℝ ↦ x * standardGaussianKernel x) := by
@@ -63,7 +73,7 @@ theorem tendsto_standardGaussianKernel_atBot :
       (f' := fun x : ℝ ↦ -x * standardGaussianKernel x)
   · intro x hx
     exact hasDerivAt_standardGaussianKernel x
-  · simpa only [Pi.neg_apply, neg_mul] using
+  · simpa only [Pi.neg_def, neg_mul] using
       integrable_id_mul_standardGaussianKernel.neg.integrableOn
   · exact integrable_standardGaussianKernel.integrableOn
 
@@ -77,7 +87,7 @@ theorem integral_Iic_id_mul_standardGaussianKernel (x : ℝ) :
     (f := standardGaussianKernel)
     (f' := fun z : ℝ ↦ -z * standardGaussianKernel z)
     (fun z hz ↦ hasDerivAt_standardGaussianKernel z)
-    (by simpa only [Pi.neg_apply, neg_mul] using
+    (by simpa only [Pi.neg_def, neg_mul] using
       integrable_id_mul_standardGaussianKernel.neg.integrableOn)
     tendsto_standardGaussianKernel_atBot
   simp only [neg_mul, integral_neg, sub_zero] at h
@@ -92,10 +102,10 @@ theorem intervalIntegral_exp_neg_mul (a : ℝ) (ha : 0 < a) :
   have hF (u : ℝ) : HasDerivAt F (Real.exp (-a * u)) u := by
     have hinner : HasDerivAt (fun z : ℝ ↦ -a * z) (-a) u := by
       simpa [id] using (hasDerivAt_id u).const_mul (-a)
-    have hexp := (Real.hasDerivAt_exp _).comp u hinner
+    have hexp := hinner.exp
     unfold F
-    convert hexp.neg.div_const a using 1 <;>
-      field_simp [ha.ne'] <;> ring
+    convert hexp.neg.div_const a using 1
+    field_simp [ha.ne']
   calc
     (∫ u : ℝ in (0 : ℝ)..1, Real.exp (-a * u)) = F 1 - F 0 := by
       apply intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (by norm_num)
@@ -409,7 +419,7 @@ theorem measureReal_barrier_le_of_terminal_split
       _ ≤ ∫ omega in A \ near, D omega ∂P := by
         apply setIntegral_mono_on
         · exact integrableOn_const
-        · exact hDintegrable.mono_set diff_subset
+        · exact hDintegrable.mono_set sdiff_subset
         · exact hfarMeas
         · intro omega homega
           exact hD omega homega
@@ -421,7 +431,7 @@ theorem measureReal_barrier_le_of_terminal_split
       exact Filter.Eventually.of_forall fun omega homega ↦
         hDnonneg omega homega
     · filter_upwards with omega
-      exact fun homega ↦ diff_subset homega
+      exact fun homega ↦ sdiff_subset homega
   have hfarMass : P.real (A \ near) ≤ V / r := by
     rw [le_div_iff₀ hr]
     rw [mul_comm]
