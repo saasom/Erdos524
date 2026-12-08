@@ -28,7 +28,8 @@ project:
     liminf_{n → ∞} M_n(t) / ψ(n) = K_* a.e. (showing that the implicit Gaussian-quantile scale
     √n F⁻¹(log^{-1/2} n) in Letwin–Sawhney Theorem 1.1 agrees with ψ(n) up to the deterministic
     factor K_*, removing the exp(O((log log n)^{1/6} √(log log log n))) sub-leading uncertainty
-    coming from Letwin–Sawhney Theorem 2.7).
+    coming from Letwin–Sawhney Theorem 2.7; companion exposition in paper/erdos524_theta1.pdf;
+    global literature priority beyond the cited references is unknown).
     All proofs depend solely on Lean core and canonical Mathlib, with zero sorry and only the three
     standard axioms (propext, Classical.choice, Quot.sound).
   authors:
@@ -59,7 +60,7 @@ sources:
     id: "https://arxiv.org/abs/2604.19294"
     type: "paper"
     location: "arXiv:2604.19294v1 (2026), Theorems 1.1, 1.2, and 2.7"
-    relationship: "independently-proves"
+    relationship: "adapts"
     author_endorsement: "not-contacted"
     note: >
       Theorem 1.1 proves the exact implicit-quantile lower envelope
@@ -72,26 +73,10 @@ sources:
       erdos524_lowerEnvelope, and erdos524 independently recover the logarithmic lower envelope
       without KMT coupling, Royen's GCI, or prolate/Hankel spectral asymptotics, while
       erdos524_theta1_bounds, erdos524_theta1_liminf, erdos524_theta1, erdos524_theta1_exact_liminf,
-      and erdos524_exactConstant strengthen the elementary-scale precision to a positive
-      deterministic constant K_* ∈ (0, ∞).
-  - title: "A Constant-Factor Lower Envelope for Random Littlewood Polynomials"
-    authors:
-      - "Sigurd Høystad"
-    type: "original-proof"
-    location: "paper/erdos524_theta1.pdf (Sections 1-6)"
-    relationship: "formalizes"
-    author_endorsement: "participated"
-    note: >
-      Companion proof exposition for the new elementary-scale constant-factor and deterministic-liminf
-      declarations (erdos524_theta1_bounds, erdos524_theta1_liminf, erdos524_theta1,
-      erdos524_theta1_exact_liminf, erdos524_exactConstant), proving finite-degree O(L²)-precision
-      Gaussian small-ball bounds and Kolmogorov 0-1 collapse to a single deterministic constant
-      K_* ∈ (0, ∞) in the elementary normalization ψ(n). Relative to Letwin–Sawhney
-      (arXiv:2604.19294v1, Theorems 1.1 and 2.7), this removes the
-      exp(O((log log n)^{1/6} √(log log log n))) gap between the implicit Gaussian-quantile scale
-      and ψ(n); global literature priority beyond the checked references (Erdős 1961,
-      Salem–Zygmund 1954, Halász 1973, Gao–Li–Wellner, and Letwin–Sawhney arXiv:2604.19294v1)
-      is unknown.
+      and erdos524_exactConstant extend the elementary-scale bound to a positive deterministic
+      liminf K_* ∈ (0, ∞) directly at the scale ψ(n) (companion writeup in
+      paper/erdos524_theta1.pdf; global literature priority beyond the cited references is
+      unknown).
   - title: "Some unsolved problems"
     authors:
       - "Paul Erdős"
