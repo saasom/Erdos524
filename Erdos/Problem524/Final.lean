@@ -3,6 +3,7 @@ import Erdos.Problem524.CauchyPotentialUpper
 import Erdos.Problem524.ThetaOneUpper
 import Erdos.Problem524.ThetaOneLower
 import Erdos.Problem524.ThetaOneAssembly
+import Erdos.Problem524.ExactConstant
 
 open MeasureTheory Filter Set Erdos.Problem1144
 
@@ -50,6 +51,27 @@ theorem erdos524_theta1 :
       liminf (fun n => polyMax (coefficients (binaryCode t)) n / elementaryLowerScale n)
         atTop ≤ C :=
   erdos524_theta1_of_smallBall finiteGaussSmallBallThetaOne
+
+/-- Unconditional exact deterministic constant lower envelope for Erdős Problem #524:
+by Kolmogorov's 0–1 law applied to the tail-invariant normalized `liminf`, there exists
+a single deterministic constant `0 < K < ∞` such that for Lebesgue-a.e. `t ∈ (0, 1)`,
+`liminf_{n → ∞} M_n(t) / elementaryLowerScale n = K`. -/
+theorem erdos524_theta1_exact_liminf :
+    ∃ K : ℝ, 0 < K ∧ ∀ᵐ t ∂volume.restrict (Ioo 0 1),
+      liminf (fun n => polyMax (coefficients (binaryCode t)) n / elementaryLowerScale n)
+        atTop = K :=
+  erdos524_theta1_exact_liminf_of_smallBall finiteGaussSmallBallThetaOne
+
+/-- Combined unconditional exact-constant theorem for Erdős Problem #524: there exists
+a single deterministic constant `0 < K < ∞` such that on one full Lebesgue-measure subset
+of `(0, 1)`, the Salem–Zygmund upper envelope equals `1` and the normalized lower envelope
+equals `K`. -/
+theorem erdos524_exactConstant :
+    ∃ K : ℝ, 0 < K ∧ ∀ᵐ t ∂volume.restrict (Ioo 0 1),
+      limsup (fun n => polyMax (coefficients (binaryCode t)) n / lilScale n) atTop = 1 ∧
+      liminf (fun n => polyMax (coefficients (binaryCode t)) n / elementaryLowerScale n)
+        atTop = K :=
+  erdos524_exactConstant_of_smallBall finiteGaussSmallBallThetaOne
 
 /-- Unconditional two-sided raw threshold characterization of the lower envelope
 of Erdős Problem #524 for Lebesgue-a.e. `t ∈ (0, 1)`, deduced directly from

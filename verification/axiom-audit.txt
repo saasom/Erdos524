@@ -4,9 +4,26 @@
 'Erdos.Problem524.erdos524_theta1_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos.Problem524.erdos524_theta1_liminf' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos.Problem524.erdos524_theta1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos.Problem524.erdos524_theta1_exact_liminf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos.Problem524.erdos524_exactConstant' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos.Problem524.erdos524_lowerEnvelope_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos.Problem524.erdos524_lowerEnvelope' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos.Problem524.erdos524' depends on axioms: [propext, Classical.choice, Quot.sound]
+Erdos.Problem524.erdos524_exactConstant : ∃ K,
+  0 < K ∧
+    ∀ᵐ (t : ℝ) ∂MeasureTheory.volume.restrict (Set.Ioo 0 1),
+      Filter.limsup
+            (fun n =>
+              Erdos.Problem524.polyMax (Erdos.Problem524.coefficients (Erdos.Problem524.binaryCode t)) n /
+                Erdos.Problem524.lilScale n)
+            Filter.atTop =
+          1 ∧
+        Filter.liminf
+            (fun n =>
+              Erdos.Problem524.polyMax (Erdos.Problem524.coefficients (Erdos.Problem524.binaryCode t)) n /
+                Erdos.Problem524.elementaryLowerScale n)
+            Filter.atTop =
+          K
 Erdos.Problem524.erdos524_theta1 : ∃ c C,
   0 < c ∧
     c ≤ C ∧

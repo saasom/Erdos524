@@ -29,7 +29,7 @@ python3 scripts/check_axioms.py axiom-audit.txt
 On macOS, use `shasum -a 256 -c verification/source-snapshot.sha256` for the
 first command.
 
-The final command verifies that all nine audited public theorems depend on
+The final command verifies that all eleven audited public theorems depend on
 exactly `propext`, `Classical.choice`, and `Quot.sound`.
 
 The dependency cache and compiled proof require disk space beyond the source

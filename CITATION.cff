@@ -16,8 +16,8 @@ abstract: >-
   M_n(t) = sup_{x ∈ [-1,1]} |∑_{k=1}^n ε_k(t) x^k| of binary Littlewood
   polynomials. Specifically, for Lebesgue-almost every t ∈ (0,1),
   limsup M_n(t) / √(2 n log log n) = 1 and
-  0 < c ≤ liminf M_n(t) / (√n exp(-(3π²/4)^(1/3) (log log n)^(1/3))) ≤ C < ∞
-  for deterministic constants 0 < c ≤ C. The proof avoids KMT coupling, the
+  liminf M_n(t) / (√n exp(-(3π²/4)^(1/3) (log log n)^(1/3))) = K_*
+  for a single deterministic constant 0 < K_* < ∞ (by Kolmogorov's 0–1 law). The proof avoids KMT coupling, the
   Gaussian correlation inequality, prolate spheroidal wave functions, and
   continuous Brownian motion, relying on a uniform Cauchy determinant bound,
   a moving quantile-grid upper bound, an independent-copy cube-collision lower

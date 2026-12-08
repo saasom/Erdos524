@@ -20,15 +20,16 @@ Setting
 $$\mathrm{lilScale}(n) = \sqrt{2n \log\log n}, \qquad
 \mathrm{elementaryLowerScale}(n) = \sqrt{n}\,\exp\!\left(-\left(\frac{3\pi^2}{4}\right)^{1/3} (\log\log n)^{1/3}\right),$$
 
-the main theorem proves that there exist deterministic constants $0 < c \le C < \infty$
+the main theorem proves that there exists a **single deterministic constant
+$K_* \in (0, \infty)$** (and explicit bounding constants $0 < c \le K_* \le C < \infty$)
 such that, for Lebesgue-almost every $t \in (0, 1)$, simultaneously:
 
 1. $\displaystyle \limsup_{n \to \infty} \frac{M_n(t)}{\sqrt{2n \log\log n}} = 1$,
-2. $\displaystyle c \le \liminf_{n \to \infty} \frac{M_n(t)}{\sqrt{n}\,\exp\!\left(-(3\pi^2/4)^{1/3}(\log\log n)^{1/3}\right)} \le C$,
+2. $\displaystyle \liminf_{n \to \infty} \frac{M_n(t)}{\sqrt{n}\,\exp\!\left(-(3\pi^2/4)^{1/3}(\log\log n)^{1/3}\right)} = K_*$,
 3. and in particular $\displaystyle \liminf_{n \to \infty} \frac{\log(M_n(t)/\sqrt{n})}{(\log\log n)^{1/3}} = -\left(\frac{3\pi^2}{4}\right)^{1/3}$.
 
-This determines the lower envelope of $M_n(t)$ up to a deterministic multiplicative
-constant $\Theta(1)$ (zero power of $\log\log n$ in the elementary scale), tightening
+This determines the lower envelope of $M_n(t)$ up to a single deterministic positive
+constant $K_*$ (zero power of $\log\log n$ in the elementary scale), tightening
 the $\exp(O((\log\log n)^{1/6}\sqrt{\log\log\log n}))$ sub-leading gap of
 Letwin–Sawhney (`arXiv:2604.19294`, 2026). All public theorems have no unproved
 hypotheses and depend on exactly Lean's three standard axioms: `propext`,
@@ -38,8 +39,13 @@ hypotheses and depend on exactly Lean's three standard axioms: `propext`,
 
 [`Erdos/Problem524/Final.lean`](Erdos/Problem524/Final.lean) proves:
 
+- `erdos524_exactConstant` — combined almost-sure Salem–Zygmund upper envelope (`= 1`) and
+  exact deterministic constant lower envelope (`liminf M_n(t)/elementaryLowerScale n = K`
+  for a single deterministic constant `0 < K`, proved via Kolmogorov's 0–1 law in
+  [`ExactConstant.lean`](Erdos/Problem524/ExactConstant.lean)).
+- `erdos524_theta1_exact_liminf` — the exact deterministic constant `liminf = K` on its own.
 - `erdos524_theta1` — combined almost-sure Salem–Zygmund upper envelope (`= 1`) and
-  $\Theta(1)$ constant-factor lower envelope (`c ≤ liminf M_n(t)/elementaryLowerScale n ≤ C`).
+  two-sided $\Theta(1)$ lower envelope (`c ≤ liminf M_n(t)/elementaryLowerScale n ≤ C`).
 - `erdos524_theta1_bounds` — eventually $c \cdot \mathrm{elementaryLowerScale}(n) \le M_n(t)$
   and frequently $M_n(t) \le C \cdot \mathrm{elementaryLowerScale}(n)$ for Lebesgue-a.e. $t \in (0,1)$.
 - `erdos524_theta1_liminf` — the $\Theta(1)$ liminf sandwich on its own.
@@ -101,9 +107,15 @@ Brownian motion:
    $O(L^2)$ finite-degree small-ball law directly to the actual Rademacher polynomials;
    dyadic dense blocks (with reflection/maximal increments) and stretched sparse blocks
    yield deterministic constants $0 < c \le C$ at the critical scale.
-5. **Upper envelope** ([`UpperEnvelope.lean`](Erdos/Problem524/UpperEnvelope.lean),
+5. **Exact deterministic constant via Kolmogorov's 0–1 law & upper envelope**
+   ([`ExactConstant.lean`](Erdos/Problem524/ExactConstant.lean),
+   [`UpperEnvelope.lean`](Erdos/Problem524/UpperEnvelope.lean),
    [`WalkLIL.lean`](Erdos/Problem524/WalkLIL.lean)):
-   Exact Salem–Zygmund law of the iterated logarithm $\limsup M_n(t)/\sqrt{2n\log\log n} = 1$.
+   Changing the first $m$ signs shifts $M_n(t)$ by at most $m = o(\mathrm{elementaryLowerScale}(n))$,
+   so the normalized $\liminf$ is measurable with respect to the tail $\sigma$-algebra of the
+   i.i.d. binary digits; Kolmogorov's 0–1 law collapses the $[c, C]$ sandwich to a single
+   deterministic constant $K_* \in (0, \infty)$ almost surely. Combined with the Salem–Zygmund
+   LIL $\limsup M_n(t)/\sqrt{2n\log\log n} = 1$, this gives `erdos524_exactConstant`.
 
 ## Reproduce the build and trust audit
 
@@ -119,7 +131,7 @@ python3 scripts/check_axioms.py axiom-audit.txt
 ```
 
 On macOS, replace `sha256sum --check` with `shasum -a 256 -c`.
-[`Audit.lean`](Audit.lean) prints the axiom dependencies of all nine public
+[`Audit.lean`](Audit.lean) prints the axiom dependencies of all eleven public
 theorems. Every report must contain exactly:
 
 ```text
@@ -130,9 +142,10 @@ See [REQUIREMENTS.md](REQUIREMENTS.md) and the [verification record](verificatio
 
 ## Sources, attribution, and citation
 
-This release packages **116 local Lean files** (`Erdos.lean`, `Erdos/Problem524.lean`,
-and the 114-module minimal dependency closure of `Erdos.Problem524.Final`: 26,648 lines),
-with zero third-party Lean ports, zero prime number theorem modules, and zero sieve modules.
+This release packages **118 local Lean files** (`Audit.lean`, `Erdos.lean`,
+`Erdos/Problem524.lean`, and the 115-module minimal dependency closure of
+`Erdos.Problem524.Final`: 27,076 lines), with zero third-party Lean ports,
+zero prime number theorem modules, and zero sieve modules.
 Module hashes are recorded in [verification/source-snapshot.sha256](verification/source-snapshot.sha256).
 
 The proof reuses a small probability subset from [Erdős #520](https://github.com/saasom/Erdos520)

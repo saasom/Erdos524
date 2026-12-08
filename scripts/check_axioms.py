@@ -12,6 +12,8 @@ EXPECTED = {
     "Erdos.Problem524.erdos524_theta1_bounds",
     "Erdos.Problem524.erdos524_theta1_liminf",
     "Erdos.Problem524.erdos524_theta1",
+    "Erdos.Problem524.erdos524_theta1_exact_liminf",
+    "Erdos.Problem524.erdos524_exactConstant",
     "Erdos.Problem524.erdos524_lowerEnvelope_bounds",
     "Erdos.Problem524.erdos524_lowerEnvelope",
     "Erdos.Problem524.erdos524",

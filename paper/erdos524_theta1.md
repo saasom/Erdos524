@@ -9,10 +9,10 @@ For $t \in (0,1)$, let $\varepsilon_1(t), \varepsilon_2(t), \dots \in \{-1,+1\}$
 
 $$M_n(t) = \sup_{x \in [-1,1]} \left| \sum_{k=1}^{n} \varepsilon_k(t)\, x^k \right|.$$
 
-Set $a_* = (3\pi^2/4)^{1/3}$ and $\psi(n) = \sqrt{n}\exp(-a_* (\log\log n)^{1/3})$. We prove unconditionally that there exist deterministic constants $0 < c \le C < \infty$ such that, for Lebesgue-almost every $t \in (0,1)$, simultaneously:
+Set $a_* = (3\pi^2/4)^{1/3}$ and $\psi(n) = \sqrt{n}\exp(-a_* (\log\log n)^{1/3})$. We prove unconditionally that there exists a single deterministic constant $K_* \in (0, \infty)$ (with $0 < c \le K_* \le C < \infty$) such that, for Lebesgue-almost every $t \in (0,1)$, simultaneously:
 
 1. $\displaystyle \limsup_{n \to \infty} \frac{M_n(t)}{\sqrt{2n\log\log n}} = 1$,
-2. $\displaystyle c \le \liminf_{n \to \infty} \frac{M_n(t)}{\psi(n)} \le C$,
+2. $\displaystyle \liminf_{n \to \infty} \frac{M_n(t)}{\psi(n)} = K_*$,
 3. and hence $\displaystyle \liminf_{n \to \infty} \frac{\log(M_n(t)/\sqrt{n})}{(\log\log n)^{1/3}} = -a_*$.
 
 This resolves [Erdős Problem #524](https://www.erdosproblems.com/524) up to a deterministic multiplicative constant $\Theta(1)$ with zero sub-leading power of $\log\log n$, sharpening Letwin–Sawhney (`arXiv:2604.19294`, 2026). The proof avoids KMT strong approximation, Royen's Gaussian correlation inequality, Šidák's inequality, Anderson's theorem, the Gaussian $(B)$-inequality, prolate spheroidal wave functions, and continuous Brownian motion, and is completely formalized and kernel-checked in Lean 4 using only `propext`, `Classical.choice`, and `Quot.sound`.
@@ -54,8 +54,8 @@ cancelling the $L^2\log L$ term to zero identically, while the short chart $s \i
 4. **Fourth-order finite-degree Lindeberg transfer & $\Theta(1)$ Borel–Cantelli assembly ([FiniteLindeberg.lean](../Erdos/Problem524/FiniteLindeberg.lean), [ThetaOneTransfer.lean](../Erdos/Problem524/ThetaOneTransfer.lean), [ThetaOneDense.lean](../Erdos/Problem524/ThetaOneDense.lean), [ThetaOneSparse.lean](../Erdos/Problem524/ThetaOneSparse.lean), [ThetaOneAssembly.lean](../Erdos/Problem524/ThetaOneAssembly.lean)):**
    Direct two-endpoint Gaussian pairing + fourth-order Lindeberg comparison transfers Theorem 1.2 to $M_n(t)$. Shifting $x_n = a_*(\log\log n)^{1/3}$ by a fixed additive constant $\pm B$ turns the $O(L^2)$ remainder into a quadratic gain $\exp(\mp x_n^2)$ around $(\log n)^{-1}$, closing both the dyadic dense-block union bound (eventual lower bound $c\psi(n) \le M_n(t)$) and the stretched independent-block divergence (frequent upper bound $M_n(t) \le C\psi(n)$).
 
-5. **Upper envelope & sharp logarithmic corollary ([WalkLIL.lean](../Erdos/Problem524/WalkLIL.lean), [Final.lean](../Erdos/Problem524/Final.lean)):**
-   Exact Salem–Zygmund upper envelope $\limsup M_n(t)/\sqrt{2n\log\log n} = 1$, and immediate deduction of $\liminf \log(M_n(t)/\sqrt{n})/(\log\log n)^{1/3} = -a_*$ from the $\Theta(1)$ bounds.
+5. **Exact deterministic constant via Kolmogorov's 0–1 law, upper envelope, and logarithmic corollary ([ExactConstant.lean](../Erdos/Problem524/ExactConstant.lean), [WalkLIL.lean](../Erdos/Problem524/WalkLIL.lean), [Final.lean](../Erdos/Problem524/Final.lean)):**
+   Changing the first $m$ signs shifts $M_n(t)/\psi(n)$ by at most $m/\psi(n) \to 0$, so the normalized $\liminf$ is tail-measurable and collapses by Kolmogorov's 0–1 law to a single deterministic constant $K_* \in (0, \infty)$ almost surely. Combined with the Salem–Zygmund LIL $\limsup M_n(t)/\sqrt{2n\log\log n} = 1$, this yields `erdos524_exactConstant` and the sharp logarithmic corollary $-a_*$.
 
 ---
 
@@ -71,6 +71,6 @@ All public endpoints in [Final.lean](../Erdos/Problem524/Final.lean) are audited
 | Finite-degree Gaussian lower bound | `finiteGaussSmallBallThetaOne_lower_of_cauchyUpper` | [ThetaOneLower.lean](../Erdos/Problem524/ThetaOneLower.lean) |
 | Two-sided $O(L^2)$ Gaussian small-ball law | `finiteGaussSmallBallThetaOne` | [Final.lean](../Erdos/Problem524/Final.lean) |
 | Salem–Zygmund upper envelope | `erdos524_upperEnvelope` | [WalkLIL.lean](../Erdos/Problem524/WalkLIL.lean) |
-| $\Theta(1)$ lower envelope bounds & liminf | `erdos524_theta1_bounds`, `erdos524_theta1_liminf` | [Final.lean](../Erdos/Problem524/Final.lean) |
-| Combined $\Theta(1)$ main theorem | `erdos524_theta1` | [Final.lean](../Erdos/Problem524/Final.lean) |
+| Exact deterministic constant lower envelope | `erdos524_theta1_exact_liminf`, `erdos524_exactConstant` | [ExactConstant.lean](../Erdos/Problem524/ExactConstant.lean), [Final.lean](../Erdos/Problem524/Final.lean) |
+| $\Theta(1)$ lower envelope bounds & combined theorem | `erdos524_theta1_bounds`, `erdos524_theta1_liminf`, `erdos524_theta1` | [Final.lean](../Erdos/Problem524/Final.lean) |
 | Sharp logarithmic lower envelope & combined theorem | `erdos524_lowerEnvelope_bounds`, `erdos524_lowerEnvelope`, `erdos524` | [Final.lean](../Erdos/Problem524/Final.lean) |

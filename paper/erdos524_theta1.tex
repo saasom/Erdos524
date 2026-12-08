@@ -44,17 +44,17 @@ associated Littlewood polynomials,
 \[
   M_n(t) = \sup_{x \in [-1,1]} \left| \sum_{k=1}^{n} \eps_k(t)\, x^k \right|.
 \]
-Answering Erd\H{o}s Problem~\#524 up to a deterministic multiplicative constant, we prove
-that there exist constants $0 < c \le C < \infty$ such that, for Lebesgue-almost every
-$t \in (0,1)$,
+Answering Erd\H{o}s Problem~\#524 up to a single deterministic multiplicative constant,
+we prove that there exists a constant $K_* \in (0,\infty)$ such that, for
+Lebesgue-almost every $t \in (0,1)$,
 \[
   \limsup_{n \to \infty} \frac{M_n(t)}{\sqrt{2n \log\log n}} = 1
 \]
 and simultaneously
 \[
-  c \le \liminf_{n \to \infty}
+  \liminf_{n \to \infty}
     \frac{M_n(t)}{\sqrt{n}\,\exp\!\left(-\bigl(\tfrac{3\pi^2}{4}\bigr)^{1/3}
-    (\log\log n)^{1/3}\right)} \le C.
+    (\log\log n)^{1/3}\right)} = K_*.
 \]
 In particular, there is no sub-leading power of $\log\log n$ in the lower envelope,
 sharpening the $\exp\bigl(O((\log\log n)^{1/6}\sqrt{\log\log\log n})\bigr)$ gap of
@@ -125,15 +125,16 @@ Define the critical constant and elementary lower scale
   \psi(n) \coloneqq \sqrt{n}\,\exp\!\left(-a_* (\log\log n)^{1/3}\right).
 \end{equation}
 
-\begin{theorem}[Sharp upper and $\Theta(1)$ lower envelopes for Erd\H{o}s \#524]\label{thm:main}
-There exist deterministic constants $0 < c \le C < \infty$ such that, for
-Lebesgue-almost every $t \in (0,1)$, simultaneously:
+\begin{theorem}[Sharp upper and exact-constant lower envelopes for Erd\H{o}s \#524]\label{thm:main}
+There exists a single deterministic constant $K_* \in (0,\infty)$ (with deterministic
+constants $0 < c \le K_* \le C < \infty$) such that, for Lebesgue-almost every
+$t \in (0,1)$, simultaneously:
 \begin{enumerate}
   \item $\displaystyle \limsup_{n \to \infty} \frac{M_n(t)}{\sqrt{2n\log\log n}} = 1$;
-  \item eventually $c\,\psi(n) \le M_n(t)$, and frequently $M_n(t) \le C\,\psi(n)$; in
-        particular,
+  \item eventually $c\,\psi(n) \le M_n(t)$, frequently $M_n(t) \le C\,\psi(n)$, and in
+        fact
         \[
-          c \le \liminf_{n \to \infty} \frac{M_n(t)}{\psi(n)} \le C;
+          \liminf_{n \to \infty} \frac{M_n(t)}{\psi(n)} = K_*;
         \]
   \item as an immediate corollary,
         \[
@@ -739,6 +740,17 @@ second Borel--Cantelli lemma together with the triangle inequality yields
 $M_{N_{j+1}} \le (1 + c_{\mathrm{hi}} e^{a_*})\psi(N_{j+1})$ for infinitely many $j$
 almost surely.
 
+\emph{Exact deterministic constant via Kolmogorov's $0$--$1$ law.}
+Dropping the first $m$ binary signs changes $P_n(x)$ by at most $m$ uniformly on $[-1,1]$,
+and therefore shifts $M_n(t)/\psi(n)$ by at most $m/\psi(n) \to 0$ as $n \to \infty$.
+Consequently, for every $r \in \R$ the event
+$E(r) = \{\liminf_{n\to\infty} M_n/\psi(n) \le r\}$ belongs to the tail $\sigma$-algebra
+of the i.i.d.\ signs $\eps_1, \eps_2, \dots$, so Kolmogorov's $0$--$1$ law gives
+$\P(E(r)) \in \{0,1\}$. Setting $K_* \coloneqq \inf\{r \in \R : \P(E(r)) = 1\}$, the
+two-sided bounds above yield $c \le K_* \le C$ (hence $0 < K_* < \infty$) and
+$\liminf_{n\to\infty} M_n(t)/\psi(n) = K_*$ for Lebesgue-almost every $t \in (0,1)$
+(\texttt{ExactConstant.lean}).
+
 \emph{Upper envelope and logarithmic corollary.}
 The upper envelope $\limsup_{n \to \infty} M_n(t)/\sqrt{2n\log\log n} = 1$ follows from
 the law of the iterated logarithm at $x = 1$ (lower bound on $\limsup$) combined with
@@ -754,9 +766,9 @@ The entire proof of Theorems~\ref{thm:main}--\ref{thm:gauss-lower} has been form
 and kernel-checked in Lean~4 (\texttt{leanprover/lean4:v4.30.0-rc2}, Mathlib commit
 \texttt{5450b53e5ddc75d46418fabb605edbf36bd0beb6}) in the standalone repository
 \texttt{Erdos524}. The minimal dependency closure of the final endpoint file
-\texttt{Erdos/Problem524/Final.lean} consists of 114 Lean modules (26,648 lines),
-including 51 modules in \texttt{Erdos/Problem524/} and a compact probability subset from
-\texttt{Erdos/Problem520/} and \texttt{Erdos/Problem1144/} (with no prime number theorem,
+\texttt{Erdos/Problem524/Final.lean} consists of 115 Lean modules (52 modules in
+\texttt{Erdos/Problem524/} and a compact probability subset from
+\texttt{Erdos/Problem520/} and \texttt{Erdos/Problem1144/}, with no prime number theorem,
 sieve, or third-party Lean ports).
 
 Every public theorem in \texttt{Erdos/Problem524/Final.lean} is unconditional (zero
@@ -781,8 +793,8 @@ Lemma~\ref{lem:cube-collision} & \texttt{gaussian\_cube\_collision} & \texttt{Cu
 Theorem~\ref{thm:gauss-lower} & \texttt{finiteGaussSmallBallThetaOne\_lower\_of\_cauchyUpper} & \texttt{ThetaOneLower.lean} \\
 Theorem~\ref{thm:smallball} & \texttt{finiteGaussSmallBallThetaOne} & \texttt{Final.lean} \\
 Theorem~\ref{thm:main}(1) & \texttt{erdos524\_upperEnvelope} & \texttt{WalkLIL.lean} \\
-Theorem~\ref{thm:main}(2) & \texttt{erdos524\_theta1\_bounds}, \texttt{erdos524\_theta1\_liminf} & \texttt{Final.lean} \\
-Theorem~\ref{thm:main}(1)--(2) & \texttt{erdos524\_theta1} & \texttt{Final.lean} \\
+Theorem~\ref{thm:main}(2) & \texttt{erdos524\_theta1\_bounds}, \texttt{erdos524\_theta1\_exact\_liminf} & \texttt{Final.lean} \\
+Theorem~\ref{thm:main}(1)--(2) & \texttt{erdos524\_exactConstant}, \texttt{erdos524\_theta1} & \texttt{Final.lean} \\
 Theorem~\ref{thm:main}(3) & \texttt{erdos524\_lowerEnvelope}, \texttt{erdos524} & \texttt{Final.lean} \\
 \bottomrule
 \end{tabular}
