@@ -16,6 +16,10 @@ of the degree-$n$ Littlewood polynomial on $[-1, 1]$ by
 
 $$M_n(t) = \sup_{x \in [-1, 1]} \left| \sum_{k=1}^{n} \varepsilon_k(t)\, x^k \right|.$$
 
+(Starting the sum at $k = 0$ instead of $k = 1$, as in Erdős 1961 and Letwin–Sawhney, adds a
+constant sign $\varepsilon_0 \in \{-1, +1\}$ and changes $M_n(t)$ by at most
+$1 = o(\mathrm{elementaryLowerScale}(n))$, leaving all three limits below unchanged.)
+
 Setting
 
 $$\mathrm{lilScale}(n) = \sqrt{2n \log\log n}, \qquad
@@ -38,12 +42,13 @@ such that, for Lebesgue-almost every $t \in (0, 1)$, simultaneously:
   `erdos524`):** independently recovers the sharp logarithmic lower envelope of Letwin and
   Sawhney (`arXiv:2604.19294v1`, 2026). Letwin and Sawhney proved in Theorem 1.1 that
   $\liminf_{n \to \infty} M_n(t) / (\sqrt{n}\, F^{-1}(\log^{-1/2} n)) = 1$ a.s., where
-  $F(\delta) = \mathbb{P}(\sup_{t \ge 0} |\int_0^1 e^{-st}\, dB_s| \le \delta)$, and in
-  Theorems 1.2 and 2.7 that
+  $F(\delta) = \mathbb{P}(\sup_{t \ge 0} |\int_0^1 e^{-st}\, dB_s| \le \delta)$, established the
+  leading small-ball asymptotic $\log F(\delta) \sim -\frac{2}{3\pi^2} \log^3(1/\delta)$ in
+  Theorem 1.2, and proved the quantitative estimate
   $\log F(\delta) = -\frac{2}{3\pi^2} \log^3(1/\delta) + O(\log^{5/2}(1/\delta)\sqrt{\log\log(1/\delta)})$
-  for $\delta \in (0, 1/4)$. Inverting Theorem 2.7 at $F(\delta) = \log^{-1/2} n$ determines
-  $F^{-1}(\log^{-1/2} n)$ relative to $\exp(-(3\pi^2/4)^{1/3}(\log\log n)^{1/3})$ up to a
-  sub-leading multiplicative uncertainty of
+  for $\delta \in (0, 1/4)$ in Theorem 2.7. Inverting Theorem 2.7 at $F(\delta) = \log^{-1/2} n$
+  determines $F^{-1}(\log^{-1/2} n)$ relative to
+  $\exp(-(3\pi^2/4)^{1/3}(\log\log n)^{1/3})$ up to a sub-leading multiplicative uncertainty of
   $\exp(O((\log\log n)^{1/6}\sqrt{\log\log\log n}))$.
 - **Positive deterministic $\liminf$ at the elementary scale (`erdos524_theta1_bounds`,
   `erdos524_theta1_liminf`, `erdos524_theta1`, `erdos524_theta1_exact_liminf`,
@@ -52,10 +57,8 @@ such that, for Lebesgue-almost every $t \in (0, 1)$, simultaneously:
   asymptotics) and applying Kolmogorov's 0–1 law, these declarations eliminate the
   $\exp(O((\log\log n)^{1/6}\sqrt{\log\log\log n}))$ sub-leading gap and prove a positive
   deterministic $\liminf = K_* \in (0, \infty)$ directly in the elementary normalization
-  $\mathrm{elementaryLowerScale}(n)$. (Equivalently, this shows that the implicit Gaussian
-  quantile $F^{-1}(\log^{-1/2} n)$ of Letwin–Sawhney Theorem 1.1 matches
-  $\exp(-(3\pi^2/4)^{1/3}(\log\log n)^{1/3})$ up to a deterministic multiplicative factor;
-  global literature priority beyond the checked references is unknown.)
+  $\mathrm{elementaryLowerScale}(n)$. (Global literature priority beyond the cited references is
+  unknown.)
 
 All public theorems have no unproved hypotheses and depend on exactly Lean's three standard
 axioms: `propext`, `Classical.choice`, and `Quot.sound`.
@@ -150,18 +153,22 @@ Brownian motion:
    [`ThetaOneSparse.lean`](Erdos/Problem524/ThetaOneSparse.lean),
    [`ThetaOneAssembly.lean`](Erdos/Problem524/ThetaOneAssembly.lean)):
    Direct fourth-order Lindeberg comparison on a signed endpoint mesh $J$ at radius $r > 0$
-   gives error $C(|J|/r)^4 / n$; taking $T = 4(\log n)^4$ and spacing $d = 1/(16(\log n)^2)$
-   gives $|J| = O((\log n)^6)$ and $|J|/r = O((\log n)^7)$, so the quartic comparison error
-   plus sub-Gaussian oscillation, tail-truncation, and two-endpoint pairing errors are all
-   absorbed into an eventual $n^{-1/2}$ additive bound. Dyadic dense blocks (with maximal
-   increment concentration) and stretched independent sparse blocks then yield deterministic
-   constants $0 < c \le C$ at the elementary critical scale.
+   with fixed relative slack $\eta > 0$ (comparing box probabilities at radius $r$ and enlarged
+   radius $(1 + \eta)r$) gives error $C(\eta)(|J|/r)^4 / n$; taking $T = 4(\log n)^4$ and spacing
+   $d = 1/(16(\log n)^2)$ gives $|J| = O((\log n)^6)$, and in the stretched-exponential radius
+   regime $r = r_n = c\exp(-a(\log\log n)^{1/3})$ (fixed $a, c > 0$, so $r_n^{-1} \le \log n$
+   eventually) we obtain $|J|/r_n = O((\log n)^7)$. Hence the quartic comparison error
+   $O((\log n)^{28}/n)$ together with sub-Gaussian oscillation, tail-truncation, and two-endpoint
+   pairing errors are all absorbed into an eventual $n^{-1/2}$ additive bound. Dyadic dense blocks
+   (with maximal increment concentration) and stretched independent sparse blocks then yield
+   deterministic constants $0 < c \le C$ at the elementary critical scale.
 5. **Exact deterministic constant via Kolmogorov's 0–1 law & upper envelope**
    ([`ExactConstant.lean`](Erdos/Problem524/ExactConstant.lean),
    [`UpperEnvelope.lean`](Erdos/Problem524/UpperEnvelope.lean),
    [`WalkLIL.lean`](Erdos/Problem524/WalkLIL.lean),
    [`Basic.lean`](Erdos/Problem524/Basic.lean)):
-   Changing the first $m$ signs shifts $M_n(t)$ by at most $m = o(\mathrm{elementaryLowerScale}(n))$,
+   Deleting the first $m$ signs shifts $M_n(t)$ by at most $m$ (replacing them shifts it by at most
+   $2m$; `ExactConstant.lean` uses deletion), and $m = o(\mathrm{elementaryLowerScale}(n))$,
    so the normalized $\liminf$ is measurable with respect to the tail $\sigma$-algebra of the
    i.i.d. binary digits; Kolmogorov's 0–1 law collapses the $[c, C]$ sandwich to a single
    deterministic constant $K_* \in (0, \infty)$ almost surely. For the upper envelope, Lean

@@ -6,7 +6,10 @@ project:
   description: >
     Unconditional Lean 4 + Mathlib formalization of the almost-everywhere upper and lower envelopes
     of M_n(t) = sup_{x ∈ [-1, 1]} |∑_{k=1}^n ε_k(t) x^k| for the Rademacher signs
-    ε_k(t) = (-1)^{b_k(t)} from the binary expansion of t ∈ (0, 1) (Erdős Problem #524).
+    ε_k(t) = (-1)^{b_k(t)} from the binary expansion of t ∈ (0, 1) (Erdős Problem #524; starting
+    the polynomial at k = 0 as in Erdős 1961 and Letwin–Sawhney adds a constant sign ε_0 ∈ {-1, 1},
+    changing M_n(t) by at most 1 = o(ψ(n)) and leaving all upper- and lower-envelope limits
+    unchanged).
     The nine verified theorems combine independent reproofs of earlier upper- and lower-envelope
     theorems with a new constant-factor lower envelope directly in the elementary normalization
     ψ(n) = √n exp(-(3 π² / 4)^{1/3} (log log n)^{1/3}):
@@ -25,11 +28,10 @@ project:
     lower bound with moving cutoff s = L, and fourth-order finite-degree Lindeberg comparison; and
     (4) erdos524_theta1_exact_liminf and erdos524_exactConstant apply Kolmogorov's 0–1 law to
     collapse the [c, C] sandwich to a single positive deterministic constant K_* ∈ (0, ∞) such that
-    liminf_{n → ∞} M_n(t) / ψ(n) = K_* a.e. (showing that the implicit Gaussian-quantile scale
-    √n F⁻¹(log^{-1/2} n) in Letwin–Sawhney Theorem 1.1 agrees with ψ(n) up to the deterministic
-    factor K_*, removing the exp(O((log log n)^{1/6} √(log log log n))) sub-leading uncertainty
-    coming from Letwin–Sawhney Theorem 2.7; companion exposition in paper/erdos524_theta1.pdf;
-    global literature priority beyond the cited references is unknown).
+    liminf_{n → ∞} M_n(t) / ψ(n) = K_* a.e. directly in the elementary normalization ψ(n)
+    (removing the exp(O((log log n)^{1/6} √(log log log n))) sub-leading uncertainty from inverting
+    Letwin–Sawhney Theorem 2.7; companion exposition in paper/erdos524_theta1.pdf; global literature
+    priority beyond the cited references is unknown).
     All proofs depend solely on Lean core and canonical Mathlib, with zero sorry and only the three
     standard axioms (propext, Classical.choice, Quot.sound).
   authors:
@@ -65,15 +67,18 @@ sources:
     note: >
       Theorem 1.1 proves the exact implicit-quantile lower envelope
       liminf_{n → ∞} M_n(t) / (√n F⁻¹(log^{-1/2} n)) = 1 a.e., where
-      F(δ) = P(sup_{t ≥ 0} |∫_0^1 e^{-st} dB_s| ≤ δ). Theorems 1.2 and 2.7 prove
-      log F(δ) = -(2/(3π²)) log³(1/δ) + O(log^{5/2}(1/δ) √(log log(1/δ))) for δ ∈ (0, 1/4),
-      yielding the logarithmic lower envelope -(3π²/4)^{1/3} with sub-leading multiplicative
-      uncertainty exp(O((log log n)^{1/6} √(log log log n))) relative to the elementary scale
-      ψ(n) = √n exp(-(3π²/4)^{1/3} (log log n)^{1/3}). Here erdos524_lowerEnvelope_bounds,
-      erdos524_lowerEnvelope, and erdos524 independently recover the logarithmic lower envelope
-      without KMT coupling, Royen's GCI, or prolate/Hankel spectral asymptotics, while
-      erdos524_theta1_bounds, erdos524_theta1_liminf, erdos524_theta1, erdos524_theta1_exact_liminf,
-      and erdos524_exactConstant extend the elementary-scale bound to a positive deterministic
+      F(δ) = P(sup_{t ≥ 0} |∫_0^1 e^{-st} dB_s| ≤ δ). Theorem 1.2 establishes the leading small-ball
+      asymptotic log F(δ) = -(2/(3π²)) log³(1/δ) + o(log³(1/δ)), and Theorem 2.7 proves the
+      quantitative estimate log F(δ) = -(2/(3π²)) log³(1/δ) + O(log^{5/2}(1/δ) √(log log(1/δ)))
+      for δ ∈ (0, 1/4), yielding the logarithmic lower envelope -(3π²/4)^{1/3} with sub-leading
+      multiplicative uncertainty exp(O((log log n)^{1/6} √(log log log n))) relative to the
+      elementary scale ψ(n) = √n exp(-(3π²/4)^{1/3} (log log n)^{1/3}). (Letwin–Sawhney start the
+      polynomial sum at k = 0 rather than k = 1; adding a constant term ε_0 ∈ {-1, 1} changes the
+      supremum norm on [-1, 1] by at most 1 = o(ψ(n)), leaving all envelope limits unchanged.)
+      Here erdos524_lowerEnvelope_bounds, erdos524_lowerEnvelope, and erdos524 independently
+      recover the logarithmic lower envelope without KMT coupling, Royen's GCI, or prolate/Hankel
+      spectral asymptotics, while erdos524_theta1_bounds, erdos524_theta1_liminf, erdos524_theta1,
+      erdos524_theta1_exact_liminf, and erdos524_exactConstant establish a positive deterministic
       liminf K_* ∈ (0, ∞) directly at the scale ψ(n) (companion writeup in
       paper/erdos524_theta1.pdf; global literature priority beyond the cited references is
       unknown).
@@ -84,15 +89,10 @@ sources:
     location: "Magyar Tud. Akad. Mat. Kutató Int. Közl. 6 (1961), 221-254 (p. 253)"
     relationship: "background"
     author_endorsement: "n/a"
-    note: "Original source posing Erdős Problem #524."
-  - title: "On a result of Salem and Zygmund concerning random polynomials"
-    authors:
-      - "Gábor Halász"
-    type: "paper"
-    location: "Studia Sci. Math. Hungar. 8 (1973), 369-377"
-    relationship: "background"
-    author_endorsement: "n/a"
-    note: "Earlier lower-envelope progress for random Littlewood polynomials on [-1, 1]."
+    note: >
+      Records Erdős Problem #524 (citing Salem and Zygmund 1954, §6.1, for posing the lower-envelope
+      question and noting an unpublished lower bound of Erdős's own alongside Chung's 1948 random-walk
+      result).
   - title: "Erdős Problem #524"
     id: "https://www.erdosproblems.com/524"
     type: "web discussion"
@@ -158,8 +158,10 @@ automation:
     and Solution.lean, and axiom hygiene.
 
 review:
-  status: "unchecked"
+  status: "agent-reviewed"
   notes: >
-    No independent human peer review has been completed yet. Statements, compilation, Comparator
-    equivalence, and axiom dependencies were mechanically verified in Lean 4.35.0 and Palomar's
-    reusable submission preflight workflow.
+    No independent human peer review has been completed yet. Statements, metadata, literature
+    attribution, exposition fidelity, compilation, Comparator equivalence, and axiom dependencies
+    were audited against Palomar policy (incorporating an earlier Palomar editorial review and a
+    second independent adversarial agent audit) and mechanically verified in Lean 4.35.0 and
+    Palomar's reusable submission preflight workflow.

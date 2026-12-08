@@ -17,25 +17,32 @@ Erdős Problem #524 (`erdosproblems.com/524`), using only Lean core and canonica
 
 ## Mathematical summary
 
-For $t \in (0, 1)$, let $t = \sum_{k \ge 1} b_k(t) 2^{-k}$ be the terminating binary expansion and
-set $\varepsilon_k(t) = (-1)^{b_k(t)} \in \{-1, +1\}$ (here `binaryCode t (k - 1)` is `true` for
-$b_k(t) = 0$ and `false` for $b_k(t) = 1$, giving `coefficients (binaryCode t) k = ε_k(t)` for
-$k \ge 1$). Consider the Littlewood polynomials
+For $t \in (0, 1)$, let $t = \sum_{k \ge 1} b_k(t) 2^{-k}$ be the binary expansion (choosing the
+terminating expansion at dyadic rationals) and set $\varepsilon_k(t) = (-1)^{b_k(t)} \in \{-1, +1\}$
+(here `binaryCode t (k - 1)` is `true` for $b_k(t) = 0$ and `false` for $b_k(t) = 1$, giving
+`coefficients (binaryCode t) k = ε_k(t)` for $k \ge 1$). Consider the Littlewood polynomials
 $$P_n(t; x) = \sum_{k=1}^{n} \varepsilon_k(t)\, x^k, \qquad
 M_n(t) = \sup_{x \in [-1, 1]} |P_n(t; x)|.$$
+Starting the sum at $k = 0$ instead of $k = 1$ (as in Erdős 1961 and Letwin–Sawhney) adds a
+constant sign $\varepsilon_0 \in \{-1, +1\}$, which changes $M_n(t)$ by at most $1 = o(\psi(n))$
+and therefore leaves all upper- and lower-envelope limits unchanged.
 
-Erdős (1961, p. 253) asked for the correct almost-everywhere order of magnitude of $M_n(t)$
-for Lebesgue-almost every $t \in (0, 1)$. Salem and Zygmund (1954, Theorem 6.1.1) established
-the upper envelope $\limsup_{n \to \infty} M_n(t) / \sqrt{2 n \log \log n} = 1$ a.s., while
-Chung (unpublished, cited in Erdős 1961), Halász (1973), and Letwin and Sawhney
-(`arXiv:2604.19294v1`, 2026) obtained progressively sharper lower envelopes. In particular,
-Letwin and Sawhney proved (Theorem 1.1) that
+Erdős (1961, p. 253) recorded the question of the almost-everywhere order of magnitude of $M_n(t)$
+for Lebesgue-almost every $t \in (0, 1)$, crediting the lower-envelope question to Salem and
+Zygmund (1954, §6.1) and noting an unpublished lower bound of his own (with Chung 1948,
+*Trans. Amer. Math. Soc.* 64, 205–233, giving the classical random-walk lower envelope). Salem and
+Zygmund (1954, Theorem 6.1.1) established the upper envelope
+$\limsup_{n \to \infty} M_n(t) / \sqrt{2 n \log \log n} = 1$ a.s., and Letwin and Sawhney
+(`arXiv:2604.19294v1`, 2026) resolved the lower envelope at the leading stretched-exponential
+scale. In particular, Letwin and Sawhney proved (Theorem 1.1) that
 $\liminf_{n \to \infty} M_n(t) / (\sqrt{n}\, F^{-1}(\log^{-1/2} n)) = 1$ a.s. in the implicit
 Gaussian-quantile normalization
 $F(\delta) = \mathbb{P}(\sup_{t \ge 0}|\int_0^1 e^{-st}\,dB_s| \le \delta)$,
-and (Theorems 1.2 and 2.7) that
+established the leading small-ball asymptotic
+$\log F(\delta) \sim -\frac{2}{3\pi^2}\log^3(1/\delta)$ (Theorem 1.2), and proved the
+quantitative estimate (Theorem 2.7)
 $\log F(\delta) = -\frac{2}{3\pi^2}\log^3(1/\delta)
-  + O(\log^{5/2}(1/\delta)\sqrt{\log\log(1/\delta)})$,
+  + O(\log^{5/2}(1/\delta)\sqrt{\log\log(1/\delta)})$ for $\delta \in (0, 1/4)$,
 yielding the sharp logarithmic exponent $-(3\pi^2/4)^{1/3}(\log\log n)^{1/3}$ up to a
 sub-leading multiplicative factor of $\exp(O((\log\log n)^{1/6}\sqrt{\log\log\log n}))$.
 

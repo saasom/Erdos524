@@ -13,7 +13,7 @@ matched by unconditional proofs in `Solution.lean`).
 
 - Lean: `leanprover/lean4:v4.35.0`.
 - Mathlib commit: `56a005855ea17e0b0958f73ec801ae140b0a1679`.
-- Local source package: **120 Lean module files, 28,321 lines** (`Challenge.lean`,
+- Local source package: **120 Lean module files, 28,328 lines** (`Challenge.lean`,
   `Solution.lean`, `Audit.lean`, `Erdos.lean`, `Erdos/Problem524.lean`, and the
   115-module minimal closure of `Erdos.Problem524.Final`: 52 in `Problem524`,
   28 in `Problem1144`, 34 in `Problem520`, 1 in `Shared`). Zero prime number
@@ -52,6 +52,6 @@ On macOS, use `shasum -a 256 -c verification/source-snapshot.sha256` for the
 first command.
 
 Key source hashes:
-- `Challenge.lean`: `ab16f8ce6e50af0f65a956f4e30e5af8481ad65cd5abef46c36afc4b816b5869`
+- `Challenge.lean`: `8e59e31670e1a5bb60bf299d3e6df95c1b79afad6fca9999ec73ad5fcdcbd192`
 - `Erdos/Problem524/Final.lean`: `556756764d3c51bfe3e7f079e52f1b4c467839f90ad51ba0fbdaf4fe7ed0a2b4`
 - `Erdos/Problem524/ExactConstant.lean`: `c726c261e8a29a39d86ca3ea41c24e0b32a5e16b3e04421e952a522c8f952e56`
